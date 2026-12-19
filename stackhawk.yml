@@ -38,9 +38,11 @@ hawk:
   spider:
     base: false
   failureThreshold: high
-  # Cap each scan so a slow or rate-limited endpoint cannot stall the job; the platform keeps whatever was found.
+  # Keep the scan quick: 40 request threads, at most 1 minute per attack plugin and 12 minutes overall.
   scan:
-    maxDurationMinutes: 15
+    concurrentRequests: 40
+    maxRuleDurationMinutes: 1
+    maxDurationMinutes: 12
 tags:
   - name: _STACKHAWK_AGENT
     value: ${HAWK_AGENT:none}

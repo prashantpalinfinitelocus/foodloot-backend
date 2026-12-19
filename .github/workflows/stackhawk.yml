@@ -9,9 +9,13 @@ on:
 
 jobs:
   dast:
-    name: DAST scan of the Food Loot API
+    name: DAST scan (${{ matrix.config }})
+    strategy:
+      fail-fast: false
+      matrix:
+        config: [stackhawk.yml, stackhawk-admin.yml]
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -31,6 +35,7 @@ jobs:
             echo "MIXCODE_PROVIDER=mock"
             echo "RUN_JOBS=false"
             echo "RATE_LIMIT_DISABLED=true"
+            echo "BCRYPT_COST=4"
             echo "BOOTSTRAP_ADMIN_EMAIL=scan-admin@example.com"
             echo "BOOTSTRAP_ADMIN_PASSWORD=$(openssl rand -hex 16)"
           } > .env
@@ -58,16 +63,12 @@ jobs:
           COMMIT_SHA: ${{ github.sha }}
           BRANCH_NAME: ${{ github.ref_name }}
         run: |
-          status=0
-          for config in stackhawk.yml stackhawk-admin.yml; do
-            timeout -s TERM 600 docker run --rm --network host \
-              -v "$PWD:/hawk:rw" \
-              -e API_KEY="$HAWK_API_KEY" \
-              -e ADMIN_SCAN_USERNAME -e ADMIN_SCAN_PASSWORD \
-              -e APP_ID -e APP_ENV -e COMMIT_SHA -e BRANCH_NAME \
-              stackhawk/hawkscan "$config" || status=$?
-          done
-          exit $status
+          timeout -s TERM 1200 docker run --rm --network host \
+            -v "$PWD:/hawk:rw" \
+            -e API_KEY="$HAWK_API_KEY" \
+            -e ADMIN_SCAN_USERNAME -e ADMIN_SCAN_PASSWORD \
+            -e APP_ID -e APP_ENV -e COMMIT_SHA -e BRANCH_NAME \
+            stackhawk/hawkscan "${{ matrix.config }}"
 
       - name: Stop the stack
         if: always()
