@@ -12,7 +12,7 @@
   "dependencies": {
     "@strapi-community/strapi-provider-upload-google-cloud-storage": "5.1.0",
     "@strapi/admin": "5.64.0",
-    "@strapi/plugin-users-permissions": "5.64.0",
+    "@strapi/plugin-users-permissions": "5.66.0",
     "@strapi/strapi": "5.64.0",
     "better-sqlite3": "11.10.0",
     "pg": "8.13.1",
