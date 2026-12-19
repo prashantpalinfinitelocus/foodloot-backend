@@ -1,0 +1,50 @@
+app:
+  applicationId: bdaa690a-cd07-4c52-90b9-9b1b25cf82ec
+  env: ${APP_ENV:Test}
+  # HawkScan builds each request as `host` + the spec's relative operation path and does not apply the spec's own
+  # basePath, so the base path lives in `host`. The spec is fetched live from the running API.
+  host: ${APP_HOST:https://foodloot-test.coke2home.com/backend/api/v1}
+  openApiConf:
+    path: /backend/api/v1/swagger/doc.json
+  # Excluded so the scan never sends a real SMS, never calls the Mix Code partner API, and never uses the operations key.
+  excludePaths:
+    - "/auth/otp/request"
+    - "/auth/otp/verify"
+    - "/codes/redeem"
+    - "/codes/redeem/.*"
+    - "/ops/.*"
+  authentication:
+    # QA bypass number (non-production only: fixed OTP, no SMS). HawkScan logs in again when a request returns 401.
+    usernamePassword:
+      type: JSON
+      loginPath: /auth/otp/verify
+      usernameField: mobile
+      passwordField: otp
+      scanUsername: ${SCAN_MOBILE:9999222201}
+      scanPassword: ${SCAN_OTP:808080}
+    loggedInIndicator: ".*200.*"
+    loggedOutIndicator: ".*401.*"
+    tokenExtraction:
+      type: TOKEN_PATH
+      value: data.access_token
+    tokenAuthorization:
+      type: HEADER
+      value: Authorization
+      tokenType: Bearer
+    testPath:
+      path: /me
+      success: ".*200.*"
+hawk:
+  spider:
+    base: false
+  # The load balancer allows 2000 requests per 5 minutes per IP, so the scan runs on a single thread.
+  scan:
+    performance:
+      threadPerHost: 1
+tags:
+  - name: _STACKHAWK_AGENT
+    value: ${HAWK_AGENT:none}
+  - name: _STACKHAWK_GIT_COMMIT_SHA
+    value: ${COMMIT_SHA:none}
+  - name: _STACKHAWK_GIT_BRANCH
+    value: ${BRANCH_NAME:none}

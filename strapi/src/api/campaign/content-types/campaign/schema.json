@@ -1,0 +1,45 @@
+{
+  "kind": "singleType",
+  "collectionName": "campaigns",
+  "info": {
+    "singularName": "campaign",
+    "pluralName": "campaigns",
+    "displayName": "Campaign"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "tagline": {
+      "type": "string"
+    },
+    "lootAmountInr": {
+      "type": "integer"
+    },
+    "lootPoints": {
+      "type": "integer"
+    },
+    "validTill": {
+      "type": "date"
+    },
+    "dailyCodeLimit": {
+      "type": "integer",
+      "default": 2
+    },
+    "supportEmail": {
+      "type": "email"
+    },
+    "supportPhone": {
+      "type": "string"
+    },
+    "gtmId": {
+      "type": "string",
+      "regex": "^GTM-[A-Z0-9]+$"
+    }
+  }
+}

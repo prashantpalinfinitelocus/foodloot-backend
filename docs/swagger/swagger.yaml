@@ -1,0 +1,3947 @@
+basePath: /backend/api/v1
+definitions:
+  domain.BatchReward:
+    properties:
+      reward_id:
+        type: string
+      reward_name:
+        type: string
+      valid:
+        type: integer
+    type: object
+  domain.RowError:
+    properties:
+      code:
+        type: string
+      reason:
+        type: string
+      row:
+        type: integer
+    type: object
+  domain.SampleRow:
+    properties:
+      code:
+        type: string
+      expires_at:
+        type: string
+      reward_id:
+        type: string
+      row:
+        type: integer
+    type: object
+  dto.AddressDTO:
+    properties:
+      city:
+        example: Bengaluru
+        maxLength: 100
+        type: string
+      line1:
+        example: 12 MG Road
+        maxLength: 200
+        type: string
+      line2:
+        maxLength: 200
+        type: string
+      pincode:
+        example: "560001"
+        type: string
+      state:
+        example: Karnataka
+        maxLength: 100
+        type: string
+    type: object
+  dto.AdminCouponResponse:
+    properties:
+      batch_id:
+        type: string
+      code:
+        type: string
+      expires_at:
+        type: string
+      id:
+        type: string
+      issued_at:
+        type: string
+      partner_id:
+        type: string
+      reward_id:
+        type: string
+      status:
+        enum:
+        - staged
+        - available
+        - reserved
+        - issued
+        - expired
+        - removed
+        type: string
+    type: object
+  dto.AdminLoginRequest:
+    properties:
+      email:
+        example: ops@example.com
+        type: string
+      password:
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  dto.AdminPartnerResponse:
+    properties:
+      active:
+        type: boolean
+      brand_color:
+        example: '#006491'
+        type: string
+      coupon_file_layout:
+        additionalProperties:
+          type: string
+        type: object
+      created_at:
+        type: string
+      id:
+        type: string
+      logo_url:
+        type: string
+      name:
+        example: Domino's
+        type: string
+      order_url:
+        example: https://www.dominos.co.in/order
+        type: string
+      show_low_stock:
+        type: boolean
+      slug:
+        example: dominos
+        type: string
+    type: object
+  dto.AdminResponse:
+    properties:
+      active:
+        type: boolean
+      created_at:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      last_login_at:
+        type: string
+      name:
+        type: string
+      role:
+        enum:
+        - super_admin
+        - coupon_manager
+        - fraud_reviewer
+        - tccc_viewer
+        type: string
+    type: object
+  dto.AdminRewardResponse:
+    properties:
+      coin_cost:
+        type: integer
+      coupons_per_claim:
+        type: integer
+      daily_limit:
+        type: integer
+      details_complete:
+        type: boolean
+      ends_at:
+        type: string
+      face_value_inr:
+        type: integer
+      id:
+        type: string
+      image_url:
+        type: string
+      low_stock_level:
+        type: integer
+      minimum_order:
+        type: string
+      monthly_limit:
+        type: integer
+      name:
+        type: string
+      offer_text:
+        type: string
+      partner_id:
+        type: string
+      paused:
+        description: Paused is whether the admin paused it (the pause/resume button's
+          state), whatever Status says.
+        type: boolean
+      regions:
+        items:
+          enum:
+          - all
+          - south_west
+          - north_east
+          type: string
+        type: array
+      sort_order:
+        type: integer
+      starts_at:
+        type: string
+      status:
+        description: 'Status is what the admin list shows: paused beats ended, scheduled,
+          sold_out, live (in that order).'
+        enum:
+        - live
+        - paused
+        - sold_out
+        - scheduled
+        - ended
+        type: string
+      subtitle:
+        type: string
+      terms:
+        type: string
+      tier:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  dto.AdminSessionResponse:
+    properties:
+      access_token:
+        type: string
+      admin:
+        $ref: '#/definitions/dto.AdminResponse'
+      expires_at:
+        type: string
+    type: object
+  dto.AlertActionResponse:
+    properties:
+      label:
+        example: Add vouchers
+        type: string
+      target:
+        example: rewards/0b0f.../vouchers
+        type: string
+    type: object
+  dto.AlertResponse:
+    properties:
+      action:
+        $ref: '#/definitions/dto.AlertActionResponse'
+      detail:
+        type: string
+      group:
+        enum:
+        - urgent
+        - watch
+        - done
+        type: string
+      kind:
+        enum:
+        - sold_out
+        - stock_running_out
+        - low_stock
+        - expiring_soon
+        - failed_upload
+        - reward_needs_details
+        - reward_ends_soon
+        - feed_not_synced
+        - upload_published
+        - feed_synced
+        type: string
+      message:
+        type: string
+      ref:
+        type: string
+      severity:
+        enum:
+        - info
+        - warning
+        - critical
+        type: string
+      title:
+        example: Domino's Rs 100 off runs out in 2 days
+        type: string
+    type: object
+  dto.AllowanceResponse:
+    properties:
+      blocked_until:
+        type: string
+      monthly_limit:
+        type: integer
+      monthly_used:
+        type: integer
+      retry_after_seconds:
+        type: integer
+      tries_left:
+        type: integer
+      valid_limit:
+        type: integer
+      valid_used:
+        type: integer
+    type: object
+  dto.AnswersRequest:
+    properties:
+      answers:
+        additionalProperties:
+          type: string
+        type: object
+    required:
+    - answers
+    type: object
+  dto.AnswersResponse:
+    properties:
+      answers:
+        additionalProperties:
+          type: string
+        type: object
+    type: object
+  dto.AuditResponse:
+    properties:
+      action:
+        type: string
+      actor_email:
+        type: string
+      created_at:
+        type: string
+      entity_id:
+        type: string
+      entity_type:
+        type: string
+      id:
+        type: string
+      metadata:
+        additionalProperties: {}
+        type: object
+    type: object
+  dto.BatchResponse:
+    properties:
+      created_at:
+        type: string
+      error_rows:
+        type: integer
+      errors:
+        items:
+          $ref: '#/definitions/domain.RowError'
+        type: array
+      feed_id:
+        type: string
+      file_name:
+        type: string
+      id:
+        type: string
+      partner_id:
+        type: string
+      published_at:
+        type: string
+      reward_id:
+        type: string
+      rewards:
+        description: Rewards is the ready-to-publish count per reward; a file can
+          hold several.
+        items:
+          $ref: '#/definitions/domain.BatchReward'
+        type: array
+      samples:
+        description: Samples are the first ready rows in file order, numbered by file
+          row like errors.
+        items:
+          $ref: '#/definitions/domain.SampleRow'
+        type: array
+      source:
+        enum:
+        - file
+        - api
+        type: string
+      status:
+        enum:
+        - staged
+        - published
+        - cancelled
+        type: string
+      total_rows:
+        type: integer
+      uploaded_by:
+        type: string
+      valid_rows:
+        type: integer
+    type: object
+  dto.CatalogueResponse:
+    properties:
+      balance:
+        type: integer
+      nearest_reward_needs:
+        type: integer
+      page:
+        example: 1
+        type: integer
+      page_size:
+        example: 50
+        type: integer
+      rewards:
+        items:
+          $ref: '#/definitions/dto.RewardResponse'
+        type: array
+      total:
+        example: 15
+        type: integer
+    type: object
+  dto.ClaimResponse:
+    properties:
+      balance:
+        type: integer
+      claim_id:
+        type: string
+      coupons:
+        items:
+          $ref: '#/definitions/dto.CouponResponse'
+        type: array
+      reference:
+        example: FL-2612-00022
+        type: string
+      replayed:
+        type: boolean
+      reward:
+        $ref: '#/definitions/dto.RewardResponse'
+    type: object
+  dto.ConfigResponse:
+    properties:
+      campaign_end:
+        type: string
+      campaign_start:
+        type: string
+      coin_name:
+        example: sips
+        type: string
+      daily_code_limit:
+        type: integer
+      loot_threshold:
+        type: integer
+      loot_value_inr:
+        type: integer
+      monthly_code_limit:
+        type: integer
+      region:
+        $ref: '#/definitions/dto.RegionConfig'
+      regions:
+        items:
+          $ref: '#/definitions/dto.RegionConfig'
+        type: array
+      streaks_enabled:
+        type: boolean
+      support_email:
+        type: string
+      support_phone:
+        type: string
+      support_url:
+        type: string
+      tiers:
+        items:
+          $ref: '#/definitions/dto.TierConfig'
+        type: array
+    type: object
+  dto.CouponEventResponse:
+    properties:
+      at:
+        type: string
+      label:
+        description: 'staged reads as Uploaded: it is the upload event'
+        example: Uploaded
+        type: string
+      note:
+        type: string
+      status:
+        enum:
+        - staged
+        - available
+        - reserved
+        - issued
+        - expired
+        - removed
+        type: string
+    type: object
+  dto.CouponResponse:
+    properties:
+      code:
+        type: string
+      expires_at:
+        type: string
+      id:
+        type: string
+    type: object
+  dto.CreateAdminRequest:
+    properties:
+      email:
+        type: string
+      name:
+        maxLength: 120
+        type: string
+      password:
+        minLength: 10
+        type: string
+      role:
+        enum:
+        - super_admin
+        - coupon_manager
+        - fraud_reviewer
+        - tccc_viewer
+        type: string
+    required:
+    - email
+    - name
+    - password
+    - role
+    type: object
+  dto.DeleteResponse:
+    properties:
+      batches_deleted:
+        type: integer
+      claims_deleted:
+        type: integer
+      coupons_deleted:
+        type: integer
+      deleted:
+        type: boolean
+      id:
+        type: string
+    type: object
+  dto.DeliveryResponse:
+    properties:
+      at:
+        type: string
+      attempt:
+        type: integer
+      channel:
+        enum:
+        - inline
+        - queue
+        type: string
+      delivered:
+        type: integer
+      devices:
+        type: integer
+      error:
+        type: string
+      outcome:
+        enum:
+        - sent
+        - retry
+        - failed
+        - skipped
+        type: string
+    type: object
+  dto.DeviceRequest:
+    properties:
+      platform:
+        example: web
+        type: string
+      token:
+        type: string
+    required:
+    - token
+    type: object
+  dto.EntryResponse:
+    properties:
+      amount:
+        type: integer
+      balance_after:
+        type: integer
+      created_at:
+        type: string
+      id:
+        type: string
+      kind:
+        enum:
+        - credit
+        - debit
+        type: string
+      reason:
+        enum:
+        - code_redeemed
+        - streak_bonus
+        - reward_claim
+        - loot_claim
+        type: string
+      reference:
+        example: FL-2612-00022
+        type: string
+      title:
+        example: Domino's · Flat Rs 50 off
+        type: string
+    type: object
+  dto.Envelope:
+    properties:
+      data: {}
+      error:
+        $ref: '#/definitions/dto.ErrorBody'
+      success:
+        type: boolean
+    type: object
+  dto.ErrorBody:
+    properties:
+      attempts_left:
+        description: AttemptsLeft is how many tries remain after a wrong OTP.
+        example: 3
+        type: integer
+      code:
+        example: SOLD_OUT
+        type: string
+      message:
+        example: this reward is sold out
+        type: string
+      retry_after_seconds:
+        description: RetryAfterSeconds is how long to wait before trying again (rate
+          limits and OTP lockouts).
+        example: 7200
+        type: integer
+    type: object
+  dto.FeedRequest:
+    properties:
+      access_key:
+        maxLength: 500
+        type: string
+      name:
+        example: Domino's API
+        maxLength: 120
+        type: string
+      partner_id:
+        type: string
+      reward_id:
+        type: string
+      url:
+        example: https://api.partner.example/vouchers
+        maxLength: 1000
+        type: string
+    required:
+    - access_key
+    - partner_id
+    - url
+    type: object
+  dto.FeedResponse:
+    properties:
+      active:
+        type: boolean
+      created_at:
+        type: string
+      has_access_key:
+        type: boolean
+      hours_since_sync:
+        description: HoursSinceSync is how stale the feed is (since creation if it
+          never synced); the Overview alert fires at 24.
+        type: integer
+      id:
+        type: string
+      last_error:
+        type: string
+      last_new_vouchers:
+        type: integer
+      last_synced_at:
+        type: string
+      name:
+        type: string
+      partner_id:
+        type: string
+      reward_id:
+        type: string
+      url:
+        description: URL is shown without its query string or credentials, which may
+          carry secrets.
+        type: string
+    type: object
+  dto.FlagResponse:
+    properties:
+      created_at:
+        type: string
+      details:
+        additionalProperties: {}
+        type: object
+      id:
+        type: string
+      kind:
+        type: string
+      note:
+        type: string
+      reviewed_at:
+        type: string
+      status:
+        enum:
+        - open
+        - confirmed
+        - dismissed
+        type: string
+      subject_ref:
+        type: string
+      subject_type:
+        type: string
+    type: object
+  dto.KPIResponse:
+    properties:
+      current:
+        $ref: '#/definitions/port.KPIReport'
+      previous:
+        $ref: '#/definitions/port.KPIReport'
+    type: object
+  dto.LookupBatchResponse:
+    properties:
+      file_name:
+        type: string
+      id:
+        type: string
+      published_at:
+        type: string
+      source:
+        enum:
+        - file
+        - api
+        type: string
+      uploaded_at:
+        type: string
+      uploaded_by:
+        type: string
+    type: object
+  dto.LookupResponse:
+    properties:
+      batch:
+        $ref: '#/definitions/dto.LookupBatchResponse'
+      claim_id:
+        example: FL-2707-88412
+        type: string
+      coupon:
+        $ref: '#/definitions/dto.AdminCouponResponse'
+      expires_at:
+        type: string
+      history:
+        items:
+          $ref: '#/definitions/dto.CouponEventResponse'
+        type: array
+      issued_at:
+        type: string
+      loot_set_id:
+        example: LS-0041
+        type: string
+      partner:
+        type: string
+      points_paid:
+        type: integer
+      reward_name:
+        type: string
+      status:
+        enum:
+        - staged
+        - available
+        - reserved
+        - issued
+        - expired
+        - removed
+        type: string
+      user_mobile:
+        description: The fields below are set only when the voucher was issued.
+        example: 98XXXXXX10
+        type: string
+    type: object
+  dto.LootClaimRequest:
+    properties:
+      partner_id:
+        type: string
+    required:
+    - partner_id
+    type: object
+  dto.LootResponse:
+    properties:
+      already_claimed:
+        type: boolean
+      balance:
+        type: integer
+      options:
+        items:
+          $ref: '#/definitions/dto.RewardResponse'
+        type: array
+      progress:
+        type: number
+      threshold:
+        type: integer
+      unlocked:
+        type: boolean
+      value_inr:
+        type: integer
+    type: object
+  dto.Message:
+    properties:
+      message:
+        example: OTP sent
+        type: string
+    type: object
+  dto.NotificationResponse:
+    properties:
+      attempts:
+        type: integer
+      body:
+        type: string
+      created_at:
+        type: string
+      deliveries:
+        items:
+          $ref: '#/definitions/dto.DeliveryResponse'
+        type: array
+      id:
+        type: string
+      kind:
+        type: string
+      send_after:
+        type: string
+      sent_at:
+        type: string
+      status:
+        enum:
+        - pending
+        - sent
+        - failed
+        - skipped
+        type: string
+      title:
+        type: string
+      user_id:
+        type: string
+    type: object
+  dto.OTPRequest:
+    properties:
+      mobile:
+        example: "9876543210"
+        type: string
+    required:
+    - mobile
+    type: object
+  dto.OTPVerifyRequest:
+    properties:
+      mobile:
+        example: "9876543210"
+        type: string
+      otp:
+        example: "123456"
+        type: string
+    required:
+    - mobile
+    - otp
+    type: object
+  dto.OnboardingRequest:
+    properties:
+      accepted_terms:
+        example: true
+        type: boolean
+      address:
+        $ref: '#/definitions/dto.AddressDTO'
+      email:
+        example: asha@example.com
+        type: string
+      name:
+        example: Asha Rao
+        type: string
+    required:
+    - name
+    type: object
+  dto.OptionResponse:
+    properties:
+      label:
+        type: string
+      value:
+        type: string
+    type: object
+  dto.OptionsResponse:
+    properties:
+      regions:
+        items:
+          $ref: '#/definitions/dto.OptionResponse'
+        type: array
+      report_periods:
+        items:
+          $ref: '#/definitions/dto.OptionResponse'
+        type: array
+      reward_statuses:
+        items:
+          $ref: '#/definitions/dto.OptionResponse'
+        type: array
+      tiers:
+        items:
+          $ref: '#/definitions/dto.TierConfig'
+        type: array
+      voucher_statuses:
+        items:
+          $ref: '#/definitions/dto.OptionResponse'
+        type: array
+    type: object
+  dto.Page:
+    properties:
+      items: {}
+      page:
+        example: 1
+        type: integer
+      page_size:
+        example: 50
+        type: integer
+      total:
+        type: integer
+    type: object
+  dto.PartnerOffersResponse:
+    properties:
+      claimable_count:
+        example: 2
+        type: integer
+      offer_count:
+        example: 6
+        type: integer
+      offers:
+        items:
+          $ref: '#/definitions/dto.RewardResponse'
+        type: array
+      partner:
+        $ref: '#/definitions/dto.PartnerResponse'
+    type: object
+  dto.PartnerRequest:
+    properties:
+      active:
+        type: boolean
+      brand_color:
+        maxLength: 16
+        type: string
+      coupon_file_layout:
+        additionalProperties:
+          type: string
+        type: object
+      logo_url:
+        maxLength: 500
+        type: string
+      name:
+        example: Domino's
+        maxLength: 120
+        type: string
+      order_url:
+        description: OrderURL is the https link the voucher screen's "Order on <partner>"
+          button opens.
+        example: https://www.dominos.co.in/order
+        maxLength: 500
+        type: string
+      show_low_stock:
+        type: boolean
+      slug:
+        example: dominos
+        maxLength: 60
+        type: string
+    required:
+    - name
+    - slug
+    type: object
+  dto.PartnerResponse:
+    properties:
+      brand_color:
+        example: '#006491'
+        type: string
+      id:
+        type: string
+      logo_url:
+        type: string
+      name:
+        example: Domino's
+        type: string
+      order_url:
+        example: https://www.dominos.co.in/order
+        type: string
+      slug:
+        example: dominos
+        type: string
+    type: object
+  dto.RedeemRequest:
+    properties:
+      code:
+        example: AB12-CD34-EF
+        maxLength: 40
+        type: string
+    required:
+    - code
+    type: object
+  dto.RedeemResponse:
+    properties:
+      balance:
+        type: integer
+      blocked_until:
+        description: BlockedUntil and RetryAfterSeconds are set when code entry is
+          closed for 24 hours (locked, or the fifth rejected attempt).
+        type: string
+      coins_earned:
+        description: CoinsEarned is the legacy name of PointsEarned; both carry the
+          same number.
+        type: integer
+      limit_type:
+        description: 'LimitType says which cap a limit result hit: daily (one valid
+          code a day) or monthly (nine a month).'
+        enum:
+        - daily
+        - monthly
+        type: string
+      loot_unlocked:
+        type: boolean
+      points_earned:
+        type: integer
+      replayed:
+        type: boolean
+      result:
+        enum:
+        - valid
+        - invalid
+        - used
+        - ineligible
+        - limit
+        - locked
+        - confirming
+        type: string
+      retry_after_seconds:
+        type: integer
+      streak:
+        $ref: '#/definitions/dto.StreakUpdateResponse'
+      tries_left:
+        description: TriesLeft is the rejected attempts left today; present on invalid,
+          used, ineligible (0 means this was the last) and locked results.
+        type: integer
+    type: object
+  dto.RefreshRequest:
+    properties:
+      refresh_token:
+        type: string
+    required:
+    - refresh_token
+    type: object
+  dto.RegionConfig:
+    properties:
+      group:
+        enum:
+        - all
+        - south_west
+        - north_east
+        type: string
+      label:
+        example: South & West
+        type: string
+    type: object
+  dto.RemovalRequest:
+    properties:
+      ref:
+        maxLength: 100
+        type: string
+      scope:
+        enum:
+        - code
+        - batch
+        - reward
+        - partner
+        type: string
+    required:
+    - ref
+    - scope
+    type: object
+  dto.RemovalResponse:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: string
+      ref:
+        type: string
+      removed:
+        type: integer
+      scope:
+        type: string
+      undone_at:
+        type: string
+    type: object
+  dto.ResetDailyLimitRequest:
+    properties:
+      mobile:
+        example: "9876543210"
+        type: string
+    required:
+    - mobile
+    type: object
+  dto.ResetDailyLimitResponse:
+    properties:
+      entries_cleared:
+        type: integer
+      mobile:
+        example: 98XXXXXX10
+        type: string
+      tries_left:
+        type: integer
+      valid_limit:
+        type: integer
+    type: object
+  dto.ReviewRequest:
+    properties:
+      note:
+        maxLength: 1000
+        type: string
+      outcome:
+        enum:
+        - confirmed
+        - dismissed
+        type: string
+    required:
+    - outcome
+    type: object
+  dto.RewardRequest:
+    properties:
+      coin_cost:
+        example: 100
+        minimum: 1
+        type: integer
+      coupons_per_claim:
+        example: 1
+        maximum: 10
+        minimum: 1
+        type: integer
+      daily_limit:
+        minimum: 1
+        type: integer
+      ends_at:
+        type: string
+      face_value_inr:
+        example: 20
+        minimum: 1
+        type: integer
+      image_url:
+        description: ImageURL is the card image (JPG, 1200 x 800). Until it and the
+          terms are set the reward shows on Overview as waiting for details.
+        maxLength: 500
+        type: string
+      low_stock_level:
+        example: 100
+        minimum: 0
+        type: integer
+      minimum_order:
+        example: Rs 399 before taxes
+        maxLength: 120
+        type: string
+      monthly_limit:
+        minimum: 1
+        type: integer
+      name:
+        example: Rs 20 off
+        maxLength: 120
+        type: string
+      offer_text:
+        example: Rs 20 off on orders above Rs 70
+        maxLength: 300
+        type: string
+      partner_id:
+        type: string
+      regions:
+        description: 'Regions is where the reward is offered: all, south_west and/or
+          north_east. Empty means all.'
+        items:
+          type: string
+        type: array
+      sort_order:
+        type: integer
+      starts_at:
+        type: string
+      subtitle:
+        example: + Rs 100 Paytm cashback
+        maxLength: 120
+        type: string
+      terms:
+        type: string
+      tier:
+        enum:
+        - treat
+        - bite
+        - feast
+        - loot
+        type: string
+    required:
+    - coin_cost
+    - coupons_per_claim
+    - ends_at
+    - face_value_inr
+    - name
+    - offer_text
+    - partner_id
+    - starts_at
+    - tier
+    type: object
+  dto.RewardResponse:
+    properties:
+      coin_cost:
+        type: integer
+      coins_needed:
+        type: integer
+      coupons_per_claim:
+        type: integer
+      eligible:
+        type: boolean
+      face_value_inr:
+        type: integer
+      id:
+        type: string
+      image_url:
+        example: https://storage.googleapis.com/bucket/admin-uploads/2027/0b8c.jpg
+        type: string
+      low_stock:
+        type: boolean
+      minimum_order:
+        example: Rs 399 before taxes
+        type: string
+      name:
+        type: string
+      offer_text:
+        example: Rs 20 off on orders above Rs 70
+        type: string
+      partner:
+        $ref: '#/definitions/dto.PartnerResponse'
+      reason:
+        enum:
+        - not_started
+        - ended
+        - paused
+        - sold_out
+        - limit_reached
+        - need_more_coins
+        - loot_claimed
+        type: string
+      regions:
+        items:
+          enum:
+          - all
+          - south_west
+          - north_east
+          type: string
+        type: array
+      sold_out:
+        type: boolean
+      stock_left:
+        type: integer
+      subtitle:
+        example: + Rs 100 Paytm cashback
+        type: string
+      terms:
+        type: string
+      tier:
+        enum:
+        - treat
+        - bite
+        - feast
+        - loot
+        type: string
+      valid_till:
+        type: string
+    type: object
+  dto.SessionResponse:
+    properties:
+      access_expires_at:
+        type: string
+      access_token:
+        type: string
+      needs_profile:
+        example: true
+        type: boolean
+      refresh_expires_at:
+        type: string
+      refresh_token:
+        type: string
+      user:
+        $ref: '#/definitions/dto.UserResponse'
+    type: object
+  dto.SettingsRequest:
+    properties:
+      coin_name:
+        example: sips
+        maxLength: 30
+        type: string
+      streaks_enabled:
+        type: boolean
+      support_email:
+        type: string
+      support_phone:
+        maxLength: 30
+        type: string
+      support_url:
+        maxLength: 300
+        type: string
+    required:
+    - coin_name
+    type: object
+  dto.SettingsResponse:
+    properties:
+      coin_name:
+        type: string
+      streaks_enabled:
+        type: boolean
+      support_email:
+        type: string
+      support_phone:
+        type: string
+      support_url:
+        type: string
+    type: object
+  dto.StockResponse:
+    properties:
+      available:
+        type: integer
+      days_of_stock_left:
+        type: number
+      expiring_within_14_days:
+        type: integer
+      low:
+        type: boolean
+      low_stock_level:
+        type: integer
+      partner_id:
+        type: string
+      partner_name:
+        type: string
+      reward_id:
+        type: string
+      reward_name:
+        type: string
+      tier:
+        type: string
+    type: object
+  dto.StreakResponse:
+    properties:
+      at_risk:
+        type: boolean
+      current:
+        type: integer
+      enabled:
+        type: boolean
+      longest:
+        type: integer
+    type: object
+  dto.StreakUpdateResponse:
+    properties:
+      bonus_coins:
+        type: integer
+      days:
+        type: integer
+      milestone:
+        type: integer
+    type: object
+  dto.TierConfig:
+    properties:
+      key:
+        enum:
+        - treat
+        - bite
+        - feast
+        - loot
+        type: string
+      max_points:
+        example: 279
+        type: integer
+      min_points:
+        example: 100
+        type: integer
+      unlock_points:
+        example: 100
+        type: integer
+    type: object
+  dto.UpdateAdminRequest:
+    properties:
+      active:
+        type: boolean
+      name:
+        type: string
+      password:
+        minLength: 10
+        type: string
+      role:
+        enum:
+        - super_admin
+        - coupon_manager
+        - fraud_reviewer
+        - tccc_viewer
+        type: string
+    type: object
+  dto.UpdateProfileRequest:
+    properties:
+      email:
+        example: asha@example.com
+        type: string
+      name:
+        example: Asha Rao
+        type: string
+    required:
+    - name
+    type: object
+  dto.UploadResponse:
+    properties:
+      content_type:
+        example: image/png
+        type: string
+      name:
+        example: dominos-logo.png
+        type: string
+      size:
+        example: 48213
+        type: integer
+      url:
+        example: https://storage.googleapis.com/bucket/admin-uploads/2027/0b8c.png
+        type: string
+    type: object
+  dto.UserResponse:
+    properties:
+      address:
+        $ref: '#/definitions/dto.AddressDTO'
+      created_at:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      mobile:
+        example: "9876543210"
+        type: string
+      name:
+        type: string
+      profile_completed:
+        type: boolean
+    type: object
+  dto.WalletResponse:
+    properties:
+      balance:
+        type: integer
+      coin_name:
+        example: sips
+        type: string
+      loot_progress:
+        example: 0.42
+        type: number
+      loot_threshold:
+        example: 54600
+        type: integer
+      loot_value_inr:
+        example: 9999
+        type: integer
+      streak:
+        $ref: '#/definitions/dto.StreakResponse'
+      total_earned:
+        type: integer
+      total_spent:
+        type: integer
+      valid_till:
+        type: string
+    type: object
+  dto.WinResponse:
+    properties:
+      claim_id:
+        type: string
+      code:
+        type: string
+      coupon_id:
+        type: string
+      expires_at:
+        type: string
+      face_value_inr:
+        type: integer
+      image_url:
+        type: string
+      issued_at:
+        type: string
+      minimum_order:
+        type: string
+      offer_text:
+        type: string
+      partner_id:
+        type: string
+      partner_logo:
+        type: string
+      partner_name:
+        type: string
+      partner_order_url:
+        description: PartnerOrderURL is what "Order on <partner>" opens; ImageURL
+          is the reward card image.
+        type: string
+      partner_slug:
+        example: dominos
+        type: string
+      points_paid:
+        type: integer
+      reference:
+        example: FL-2612-00022
+        type: string
+      reward_id:
+        type: string
+      reward_name:
+        type: string
+      subtitle:
+        type: string
+      terms:
+        type: string
+      tier:
+        type: string
+    type: object
+  dto.WinsPage:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/dto.WinResponse'
+        type: array
+      page:
+        example: 1
+        type: integer
+      page_size:
+        example: 50
+        type: integer
+      total:
+        type: integer
+    type: object
+  port.KPIReport:
+    properties:
+      bot_flags_cleared:
+        type: integer
+      bot_flags_raised:
+        type: integer
+      claims:
+        type: integer
+      claims_by_partner:
+        items:
+          $ref: '#/definitions/port.NamedCount'
+        type: array
+      claims_by_tier:
+        items:
+          $ref: '#/definitions/port.NamedCount'
+        type: array
+      code_success_rate:
+        type: number
+      codes_entered:
+        type: integer
+      coins_earned:
+        type: integer
+      coins_spent:
+        type: integer
+      coins_spent_share:
+        type: number
+      coins_unspent:
+        type: integer
+      coupons_expiring_soon:
+        type: integer
+      coupons_removed:
+        type: integer
+      daily_active_users:
+        type: integer
+      daily_limit_hits:
+        type: integer
+      failed_claims_by_reason:
+        items:
+          $ref: '#/definitions/port.NamedCount'
+        type: array
+      from:
+        type: string
+      login_success_rate:
+        type: number
+      loot_claims:
+        type: integer
+      monthly_active_users:
+        type: integer
+      most_popular_rewards:
+        items:
+          $ref: '#/definitions/port.NamedCount'
+        type: array
+      new_users:
+        type: integer
+      notifications_failed:
+        type: integer
+      notifications_sent:
+        type: integer
+      otp_requested:
+        type: integer
+      otp_verified:
+        type: integer
+      push_opt_in_rate:
+        type: number
+      qr_scans:
+        type: integer
+      repeat_users:
+        type: integer
+      support_clicks:
+        type: integer
+      to:
+        type: string
+      total_users:
+        type: integer
+      users_by_packs_entered:
+        items:
+          $ref: '#/definitions/port.NamedCount'
+        type: array
+      users_claimed_at_least_once:
+        type: integer
+      users_near_loot:
+        type: integer
+      users_with_active_streak:
+        type: integer
+      valid_codes:
+        type: integer
+      weekly_active_users:
+        type: integer
+    type: object
+  port.NamedCount:
+    properties:
+      count:
+        type: integer
+      name:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: |-
+    Backend for Coca-Cola Food Loot 2027: a free loyalty programme where pack codes earn coins and coins buy QSR food coupons.
+    Success responses are {"success":true,"data":...}; failures are {"success":false,"error":{"code","message"}}. Branch on error.code.
+    Claim and Loot endpoints require an Idempotency-Key header so a retried tap never double-charges.
+  title: Food Loot API
+  version: "1.0"
+paths:
+  /admin/audit-logs:
+    get:
+      parameters:
+      - description: Filter by admin
+        in: query
+        name: actor_id
+        type: string
+      - description: Filter by entity type
+        in: query
+        name: entity_type
+        type: string
+      - description: Filter by one record, e.g. a reward id
+        in: query
+        name: entity_id
+        type: string
+      - description: Page, from 1
+        in: query
+        name: page
+        type: integer
+      - description: Items per page
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  allOf:
+                  - $ref: '#/definitions/dto.Page'
+                  - properties:
+                      items:
+                        items:
+                          $ref: '#/definitions/dto.AuditResponse'
+                        type: array
+                    type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Who did what, when
+      tags:
+      - 'Admin: Access'
+  /admin/auth/login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Credentials
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.AdminLoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AdminSessionResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      summary: Admin login
+      tags:
+      - 'Admin: Access'
+  /admin/coupon-batches:
+    get:
+      parameters:
+      - description: Filter by reward
+        in: query
+        name: reward_id
+        type: string
+      - description: Page, from 1
+        in: query
+        name: page
+        type: integer
+      - description: Items per page
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  allOf:
+                  - $ref: '#/definitions/dto.Page'
+                  - properties:
+                      items:
+                        items:
+                          $ref: '#/definitions/dto.BatchResponse'
+                        type: array
+                    type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: List coupon batches
+      tags:
+      - 'Admin: Coupons'
+    post:
+      consumes:
+      - multipart/form-data
+      description: |-
+        CSV, Excel (.xlsx, first sheet) or JSON, up to 50,000 rows. Columns are matched by the partner's saved layout, then by common headers:
+        code, expiry, and optionally reward (id or name), value (Rs) and set (Loot set label). Every row is checked: one code per row, 8-12 characters,
+        a valid expiry date at least 7 days away (a missing expiry is rejected, never defaulted; one expiring within 7 days is an error row), no duplicate in the file or already uploaded for the partner,
+        and Loot sets that are complete and add up to exactly Rs 9,999. Bad rows are skipped and listed with row number and reason (also as errors.csv);
+        good rows are staged. Review, then publish or cancel. Send reward_id for a one-reward file, or only partner_id when the file names the reward on each row.
+        Optional layout is a JSON object such as {"code":"Voucher No","expiry":"Valid Till"}; it is used for this file and saved on the partner.
+      parameters:
+      - description: Reward the vouchers belong to
+        in: formData
+        name: reward_id
+        type: string
+      - description: Partner, when the file names the reward on each row
+        in: formData
+        name: partner_id
+        type: string
+      - description: JSON map of field to column header, saved on the partner
+        in: formData
+        name: layout
+        type: string
+      - description: CSV, XLSX or JSON file, up to 20 MB
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.BatchResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Upload a voucher file (stages it; nothing goes live yet)
+      tags:
+      - 'Admin: Coupons'
+  /admin/coupon-batches/{id}:
+    delete:
+      description: 409 for a published batch.
+      parameters:
+      - description: Batch ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.DeleteResponse'
+              type: object
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Delete a staged or cancelled coupon batch
+      tags:
+      - 'Admin: Coupons'
+    get:
+      parameters:
+      - description: Batch ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.BatchResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: One coupon batch with its row errors
+      tags:
+      - 'Admin: Coupons'
+  /admin/coupon-batches/{id}/cancel:
+    post:
+      parameters:
+      - description: Batch ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.BatchResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Cancel a staged batch
+      tags:
+      - 'Admin: Coupons'
+  /admin/coupon-batches/{id}/errors.csv:
+    get:
+      parameters:
+      - description: Batch ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - text/csv
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+      security:
+      - BearerAuth: []
+      summary: Download a batch's rejected rows as CSV
+      tags:
+      - 'Admin: Coupons'
+  /admin/coupon-batches/{id}/publish:
+    post:
+      description: Vouchers go live, each valid until the expiry date from the QSR
+        file.
+      parameters:
+      - description: Batch ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.BatchResponse'
+              type: object
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Publish a staged batch
+      tags:
+      - 'Admin: Coupons'
+  /admin/coupon-removals:
+    post:
+      consumes:
+      - application/json
+      description: By code, batch, reward or partner. Claimed coupons are never touched.
+        Removing a whole partner needs a super admin. Undo within 7 days.
+      parameters:
+      - description: What to remove
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.RemovalRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.RemovalResponse'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Remove unclaimed coupons
+      tags:
+      - 'Admin: Coupons'
+  /admin/coupon-removals/{id}/undo:
+    post:
+      parameters:
+      - description: Removal ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.RemovalResponse'
+              type: object
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Undo a coupon removal (within 7 days)
+      tags:
+      - 'Admin: Coupons'
+  /admin/coupons:
+    get:
+      parameters:
+      - description: Reward
+        in: query
+        name: reward_id
+        type: string
+      - description: Partner
+        in: query
+        name: partner_id
+        type: string
+      - description: Batch
+        in: query
+        name: batch_id
+        type: string
+      - description: Status
+        enum:
+        - staged
+        - available
+        - reserved
+        - issued
+        - expired
+        - removed
+        in: query
+        name: status
+        type: string
+      - description: Page, from 1
+        in: query
+        name: page
+        type: integer
+      - description: Items per page
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  allOf:
+                  - $ref: '#/definitions/dto.Page'
+                  - properties:
+                      items:
+                        items:
+                          $ref: '#/definitions/dto.AdminCouponResponse'
+                        type: array
+                    type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Search coupons
+      tags:
+      - 'Admin: Coupons'
+  /admin/coupons/lookup:
+    get:
+      description: |-
+        The code is matched ignoring case and surrounding spaces.
+        Reward, batch, upload date and uploader, expiry, status and, if issued, the masked mobile, issue time, Points paid and Claim ID,
+        with a history of status events (staged = uploaded, available = published, issued, removed, expired) in time order. Use at the restaurant is not tracked.
+      parameters:
+      - description: Coupon code
+        in: query
+        name: code
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.LookupResponse'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Look up a coupon by code
+      tags:
+      - 'Admin: Coupons'
+  /admin/dashboard/alerts:
+    get:
+      description: |-
+        Items raised automatically, ordered Urgent, then Keep an eye on, then Done today (the group field): stock running out ("runs out in N days" at the current
+        claim rate), a voucher file that failed checks, a sold-out reward, vouchers expiring within 14 days, a reward waiting for details (card image or terms),
+        a reward whose end date is near, and a QSR API link that has not synced. Each item has a title, detail and an action {label, target}.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.AlertResponse'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: The Overview to-do list
+      tags:
+      - 'Admin: Dashboard'
+  /admin/dashboard/kpis:
+    get:
+      description: Defaults to the last 7 days. Dates are IST days (YYYY-MM-DD) or
+        RFC 3339 times; "to" is exclusive.
+      parameters:
+      - description: Start
+        in: query
+        name: from
+        type: string
+      - description: End (exclusive)
+        in: query
+        name: to
+        type: string
+      - description: Narrow reward and claim figures to a partner
+        in: query
+        name: partner_id
+        type: string
+      - description: Narrow to a tier
+        enum:
+        - bite
+        - feast
+        - loot
+        in: query
+        name: tier
+        type: string
+      - description: Narrow to a reward
+        in: query
+        name: reward_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.KPIResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: KPI dashboard with change vs the previous period
+      tags:
+      - 'Admin: Dashboard'
+  /admin/fraud/flags:
+    get:
+      parameters:
+      - description: Filter
+        enum:
+        - open
+        - confirmed
+        - dismissed
+        in: query
+        name: status
+        type: string
+      - description: Page, from 1
+        in: query
+        name: page
+        type: integer
+      - description: Items per page
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  allOf:
+                  - $ref: '#/definitions/dto.Page'
+                  - properties:
+                      items:
+                        items:
+                          $ref: '#/definitions/dto.FlagResponse'
+                        type: array
+                    type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Fraud flags for review
+      tags:
+      - 'Admin: Fraud'
+  /admin/fraud/flags/{id}/review:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Flag ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Outcome
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.ReviewRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.FlagResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Record the outcome of a fraud flag
+      tags:
+      - 'Admin: Fraud'
+  /admin/me:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AdminResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Who am I (admin)
+      tags:
+      - 'Admin: Access'
+  /admin/notifications:
+    get:
+      description: Notifications newest first, each with its delivery attempts (channel,
+        outcome, devices reached, error).
+      parameters:
+      - description: pending, sent, failed or skipped
+        in: query
+        name: status
+        type: string
+      - description: Page, from 1
+        in: query
+        name: page
+        type: integer
+      - description: Items per page
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  allOf:
+                  - $ref: '#/definitions/dto.Page'
+                  - properties:
+                      items:
+                        items:
+                          $ref: '#/definitions/dto.NotificationResponse'
+                        type: array
+                    type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Notification delivery tracker
+      tags:
+      - 'Admin: Notifications'
+  /admin/options:
+    get:
+      description: Tiers with their unlock Points, region groups, reward statuses,
+        voucher statuses and report periods, so the UI hardcodes none of them.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.OptionsResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Option lists for admin filters and forms
+      tags:
+      - 'Admin: Catalogue'
+  /admin/partners:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.AdminPartnerResponse'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: List partners
+      tags:
+      - 'Admin: Catalogue'
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Partner
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.PartnerRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AdminPartnerResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Add a partner (QSR)
+      tags:
+      - 'Admin: Catalogue'
+  /admin/partners/{id}:
+    delete:
+      description: 409 while the partner still has rewards or a voucher feed.
+      parameters:
+      - description: Partner ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.DeleteResponse'
+              type: object
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Delete a partner that has no rewards
+      tags:
+      - 'Admin: Catalogue'
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Partner ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Partner
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.PartnerRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AdminPartnerResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Edit a partner, including whether users see "Only X left"
+      tags:
+      - 'Admin: Catalogue'
+  /admin/reports/{period}:
+    get:
+      parameters:
+      - description: weekly or monthly
+        enum:
+        - weekly
+        - monthly
+        in: path
+        name: period
+        required: true
+        type: string
+      produces:
+      - text/csv
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+      security:
+      - BearerAuth: []
+      summary: Weekly or monthly KPI report as CSV
+      tags:
+      - 'Admin: Dashboard'
+  /admin/reports/voucher:
+    get:
+      description: |-
+        One .xlsx file, one sheet, one row per voucher, 18 columns (Brand, Region, Tier, Reward ID, Reward, Points cost, Voucher code, Loot set ID, Batch,
+        Date uploaded, Uploaded by, Status, user_id, Claim ID, Date claimed, Points paid, Date of expiry, Date removed), sorted by brand, reward and upload date.
+        A voucher is included if it was uploaded, claimed, expired or removed in the period. Dates are IST, DD-MM-YYYY. Claimed vouchers show the internal
+        user_id only, never a phone, name, email or address. The file name is FoodLoot_Vouchers_<from>_<to>.xlsx. The file holds live codes: it is confidential.
+      parameters:
+      - description: Period
+        enum:
+        - last_7_days
+        - last_30_days
+        - campaign
+        - custom
+        in: query
+        name: period
+        required: true
+        type: string
+      - description: First day, YYYY-MM-DD IST (custom)
+        in: query
+        name: from
+        type: string
+      - description: Last day, inclusive, YYYY-MM-DD IST (custom)
+        in: query
+        name: to
+        type: string
+      - description: Brand
+        in: query
+        name: partner_id
+        type: string
+      - description: Region group; All India rewards are included
+        enum:
+        - all
+        - south_west
+        - north_east
+        in: query
+        name: region
+        type: string
+      - description: Tier
+        enum:
+        - treat
+        - bite
+        - feast
+        - loot
+        in: query
+        name: tier
+        type: string
+      - description: Reward
+        in: query
+        name: reward_id
+        type: string
+      - description: Voucher status
+        enum:
+        - available
+        - reserved
+        - issued
+        - expired
+        - removed
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Download the voucher-level Excel report
+      tags:
+      - 'Admin: Dashboard'
+  /admin/rewards:
+    get:
+      parameters:
+      - description: Filter by partner
+        in: query
+        name: partner_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.AdminRewardResponse'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: List rewards
+      tags:
+      - 'Admin: Catalogue'
+    post:
+      consumes:
+      - application/json
+      description: A Loot reward must total Rs 9,999 (face value x coupons per claim)
+        and cost 54,600 Points (every reward's cost must sit in its tier's band, see
+        GET /admin/options tiers[].min_points and max_points). Changes apply to new
+        claims only.
+      parameters:
+      - description: Reward
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.RewardRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AdminRewardResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Add a reward
+      tags:
+      - 'Admin: Catalogue'
+  /admin/rewards/{id}:
+    delete:
+      description: Refused with 409 while any coupon of the reward is claimed by a
+        user, or a voucher feed delivers to it. force=true removes the claims too,
+        but only when the server runs with ALLOW_FORCE_DELETE=true (test environments);
+        otherwise 403.
+      parameters:
+      - description: Reward ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Also delete claims by users (test environments only)
+        in: query
+        name: force
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.DeleteResponse'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Delete a reward with its coupon batches, coupons and claims
+      tags:
+      - 'Admin: Catalogue'
+    get:
+      parameters:
+      - description: Reward ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AdminRewardResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: One reward
+      tags:
+      - 'Admin: Catalogue'
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Reward ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Reward
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.RewardRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AdminRewardResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Edit a reward (coin cost, limits, terms, dates)
+      tags:
+      - 'Admin: Catalogue'
+  /admin/rewards/{id}/pause:
+    post:
+      parameters:
+      - description: Reward ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AdminRewardResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Pause a reward (users see it as unavailable)
+      tags:
+      - 'Admin: Catalogue'
+  /admin/rewards/{id}/resume:
+    post:
+      parameters:
+      - description: Reward ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AdminRewardResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Resume a paused reward
+      tags:
+      - 'Admin: Catalogue'
+  /admin/settings:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.SettingsResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Programme settings
+      tags:
+      - 'Admin: Settings'
+    put:
+      consumes:
+      - application/json
+      description: The streaks switch, the coin's name and the support channels shown
+        to users.
+      parameters:
+      - description: Settings
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.SettingsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.SettingsResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Change programme settings (super admin)
+      tags:
+      - 'Admin: Settings'
+  /admin/stock:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.StockResponse'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Live coupon stock per reward
+      tags:
+      - 'Admin: Dashboard'
+  /admin/uploads:
+    post:
+      consumes:
+      - multipart/form-data
+      description: |-
+        Multipart field "file": PNG, JPG, WebP or SVG up to 5 MB. The real content type is checked from the bytes, not the file name; SVG with scripts or event handlers is refused.
+        Returns the public URL to paste into a partner's logo_url or a reward's image_url. Answers 503 when no media bucket is configured (MEDIA_BUCKET).
+      parameters:
+      - description: PNG, JPG, WebP or SVG, up to 5 MB
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.UploadResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Upload an image for a partner logo or reward card
+      tags:
+      - 'Admin: Catalogue'
+  /admin/users:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.AdminResponse'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: List admin users (super admin)
+      tags:
+      - 'Admin: Access'
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: New admin
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateAdminRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AdminResponse'
+              type: object
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Create an admin user (super admin)
+      tags:
+      - 'Admin: Access'
+  /admin/users/{id}:
+    patch:
+      consumes:
+      - application/json
+      description: Change role, active flag, name or password. The last active super
+        admin cannot be demoted or disabled.
+      parameters:
+      - description: Admin ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Changes
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateAdminRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AdminResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Update an admin user (super admin)
+      tags:
+      - 'Admin: Access'
+  /admin/voucher-feeds:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.FeedResponse'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: QSR API links with when each last synced
+      tags:
+      - 'Admin: Voucher feeds'
+    post:
+      consumes:
+      - application/json
+      description: |-
+        A feed URL plus access key, checked every hour for new vouchers (PRD section 14). New codes are checked like a file's and the good ones go live at once;
+        codes already delivered are skipped, so repeat checks add nothing. The key is stored encrypted and is never returned. The URL must be https.
+      parameters:
+      - description: Feed
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.FeedRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.FeedResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Register a QSR API link for vouchers
+      tags:
+      - 'Admin: Voucher feeds'
+  /admin/voucher-feeds/{id}:
+    delete:
+      parameters:
+      - description: Feed ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Remove a QSR API link (vouchers it already delivered stay live)
+      tags:
+      - 'Admin: Voucher feeds'
+  /admin/voucher-feeds/{id}/sync:
+    post:
+      description: Returns the feed with its new last_synced_at, or last_error if
+        the check failed.
+      parameters:
+      - description: Feed ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.FeedResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Check a QSR API link now instead of waiting for the hourly job
+      tags:
+      - 'Admin: Voucher feeds'
+  /auth/logout:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Refresh token to revoke
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.RefreshRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.Message'
+              type: object
+      summary: Log out
+      tags:
+      - Auth
+  /auth/otp/request:
+    post:
+      consumes:
+      - application/json
+      description: 'Starts login or sign-up. Limits: one request per 30 seconds and
+        five per hour per number.'
+      parameters:
+      - description: Mobile number
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.OTPRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.Message'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      summary: Send a login OTP
+      tags:
+      - Auth
+  /auth/otp/verify:
+    post:
+      consumes:
+      - application/json
+      description: Creates the account on first success. needs_profile is true until
+        the first-time name and terms step is done.
+      parameters:
+      - description: Mobile and OTP
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.OTPVerifyRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.SessionResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      summary: Verify the OTP and sign in
+      tags:
+      - Auth
+  /auth/refresh:
+    post:
+      consumes:
+      - application/json
+      description: 'Refresh tokens rotate: each works once. Presenting a used one
+        revokes the whole family.'
+      parameters:
+      - description: Refresh token
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.RefreshRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.SessionResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      summary: Exchange a refresh token for a new session
+      tags:
+      - Auth
+  /codes/allowance:
+    get:
+      description: Valid codes used today (limit two, IST), rejected attempts left
+        today (limit five) and, when the five are used up, when code entry reopens
+        (24 hours after the fifth).
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AllowanceResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Today's code allowance
+      tags:
+      - Codes
+  /codes/redeem:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        Checks the code with Mix Code and credits Points once. Result is valid, invalid, used, ineligible, limit (one valid code a day or nine a month, IST; limit_type says which),
+        locked (five rejected attempts in an IST day block code entry for 24 hours) or confirming. Wrong, mistyped, malformed, expired, non-Food Loot
+        and already-used codes each count as one rejected attempt (tries_left counts down; the fifth sets blocked_until). Service errors, confirming and
+        a repeat of the same request do not count. A burst over 10 requests a minute per user answers 429. confirming (HTTP 200) means Mix Code is slow: the code is not used up, the Points are added
+        as soon as it answers, and the client polls GET /codes/redeem/{key} with the same Idempotency-Key until the result is no longer confirming.
+        A technical failure answers 503 and leaves the code usable. Send an Idempotency-Key to make retries safe.
+      parameters:
+      - description: Makes a retried request count once
+        in: header
+        name: Idempotency-Key
+        type: string
+      - description: The unique code behind the label
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.RedeemRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.RedeemResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Enter a pack code
+      tags:
+      - Codes
+  /codes/redeem/{key}:
+    get:
+      description: |-
+        Send the Idempotency-Key of the original POST /codes/redeem as {key}. Returns the same shape: confirming while Mix Code has not answered,
+        then valid (with the Points and new balance) or the rejection. A technical failure answers 503 and the code is usable again. 404 if no entry has that key.
+      parameters:
+      - description: Idempotency-Key used on the original request
+        in: path
+        name: key
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.RedeemResponse'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Where a code entry stands (poll after "confirming")
+      tags:
+      - Codes
+  /config:
+    get:
+      description: 'What the site needs before login: dates, the coin''s name, the
+        Loot goal and support channels. It never includes the earning formula.'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.ConfigResponse'
+              type: object
+      summary: Public campaign configuration
+      tags:
+      - Public
+  /content:
+    get:
+      description: Campaign copy, partner content and FAQs from the CMS in one call.
+        The site reads this instead of the CMS. A block that cannot be loaded is listed
+        in "unavailable" and left out.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      summary: All CMS content
+      tags:
+      - Public
+  /content/{key}:
+    get:
+      parameters:
+      - description: Content block
+        enum:
+        - campaign
+        - partners
+        - faqs
+        in: path
+        name: key
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      summary: One CMS content block
+      tags:
+      - Public
+  /home/partners:
+    get:
+      description: Every active partner with its offer count, how many the user can
+        claim now, and its first offers, for the Home brand tiles.
+      parameters:
+      - default: 5
+        description: Offers returned per partner, 1 to 20
+        in: query
+        name: offers_per_partner
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.PartnerOffersResponse'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Partners with this user's offers
+      tags:
+      - Rewards
+  /loot:
+    get:
+      description: Progress towards the Rs 9,999 Loot and the partner options the
+        user can choose from.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.LootResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: The Loot page
+      tags:
+      - Loot
+  /loot/claim:
+    post:
+      consumes:
+      - application/json
+      description: Unlocks at 54,600 Points. One per user, from the partner they pick.
+        The coupons total exactly Rs 9,999.
+      parameters:
+      - description: One key per claim attempt
+        in: header
+        name: Idempotency-Key
+        required: true
+        type: string
+      - description: Chosen partner
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.LootClaimRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.ClaimResponse'
+              type: object
+        "409":
+          description: LOOT_LOCKED, LOOT_ALREADY_CLAIMED, SOLD_OUT, REWARD_UNAVAILABLE
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Claim the Loot from a partner
+      tags:
+      - Loot
+  /me:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.UserResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      security:
+      - BearerAuth: []
+      summary: My profile
+      tags:
+      - Profile
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Profile
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateProfileRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.UserResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Edit my name and email
+      tags:
+      - Profile
+  /me/address:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Address
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.AddressDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.UserResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Save my delivery address (for physical vouchers)
+      tags:
+      - Profile
+  /me/answers:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AnswersResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: The user's answers to the profile taste questions
+      tags:
+      - Profile
+    put:
+      consumes:
+      - application/json
+      description: Any subset of the questions; an answer sent again replaces the
+        earlier one.
+      parameters:
+      - description: Answers
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.AnswersRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AnswersResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Save answers to the profile taste questions
+      tags:
+      - Profile
+  /me/devices:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: Push token
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.DeviceRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.Message'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Remove a web push token
+      tags:
+      - Notifications
+    post:
+      consumes:
+      - application/json
+      description: 'Declining notifications never blocks anything: simply do not call
+        this.'
+      parameters:
+      - description: Push token
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.DeviceRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.Message'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Register a web push token
+      tags:
+      - Notifications
+  /me/onboarding:
+    post:
+      consumes:
+      - application/json
+      description: Name and the terms tick are compulsory; email and address are optional.
+        Allowed once.
+      parameters:
+      - description: First-time details
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.OnboardingRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.UserResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Complete the first-time profile
+      tags:
+      - Profile
+  /media:
+    get:
+      description: Every file in the CMS media library (images and other uploads)
+        with absolute URLs, newest first. The site reads this instead of the CMS.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      summary: CMS media assets
+      tags:
+      - Public
+  /ops/users/reset-daily-limit:
+    post:
+      consumes:
+      - application/json
+      description: 'Operations only. Gives the user with this mobile number a fresh
+        day: one valid code, five rejected attempts and no 24 hour block. Entries
+        and Points stay on record; they just stop counting towards today''s limits.
+        The monthly cap of nine still counts them.'
+      parameters:
+      - description: Mobile number
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.ResetDailyLimitRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.ResetDailyLimitResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      security:
+      - ApiKeyAuth: []
+      summary: Reset a user's code limits for today
+      tags:
+      - Ops
+  /partners:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.PartnerResponse'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Reward partners (QSRs)
+      tags:
+      - Rewards
+  /rewards:
+    get:
+      description: Every reward with whether this user can claim it now. Greyed-out
+        tiles carry a reason (need_more_coins, sold_out, limit_reached, paused...).
+      parameters:
+      - description: Filter by partner
+        in: query
+        name: partner_id
+        type: string
+      - description: Filter by tier
+        enum:
+        - treat
+        - bite
+        - feast
+        - loot
+        in: query
+        name: tier
+        type: string
+      - description: Only rewards claimable now
+        in: query
+        name: eligible
+        type: boolean
+      - description: Brand name search, case-insensitive; query is accepted as an
+          alias
+        in: query
+        name: search
+        type: string
+      - description: 'Sort order; empty means value_asc (Value: low to high). asc
+          and desc are accepted as points_asc and points_desc'
+        enum:
+        - points_asc
+        - points_desc
+        - value_asc
+        - value_desc
+        in: query
+        name: sort
+        type: string
+      - default: 1
+        description: Page number, from 1
+        in: query
+        name: page
+        type: integer
+      - default: 50
+        description: Items per page, 1 to 200
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.CatalogueResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Reward catalogue
+      tags:
+      - Rewards
+  /rewards/{id}:
+    get:
+      parameters:
+      - description: Reward ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.RewardResponse'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      security:
+      - BearerAuth: []
+      summary: One reward
+      tags:
+      - Rewards
+  /rewards/{id}/claim:
+    post:
+      description: |-
+        Rechecks Points, limits and stock, issues the coupon, then deducts Points, all in one step.
+        Failures leave Points and stock untouched. Repeating the same Idempotency-Key returns the same coupon and charges nothing more.
+      parameters:
+      - description: One key per claim attempt
+        in: header
+        name: Idempotency-Key
+        required: true
+        type: string
+      - description: Reward ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.ClaimResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+        "409":
+          description: SOLD_OUT, INSUFFICIENT_COINS, CLAIM_LIMIT_REACHED, REWARD_UNAVAILABLE
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Claim a reward
+      tags:
+      - Rewards
+  /track/{event}:
+    post:
+      description: Accepts qr_landing and support_click. Nothing personal is read
+        or stored; GA4 carries the rest of the funnel.
+      parameters:
+      - description: Event name
+        enum:
+        - qr_landing
+        - support_click
+        in: path
+        name: event
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      summary: Count a client event for the dashboard
+      tags:
+      - Public
+  /wallet:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.WalletResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: My wallet and progress to the Loot
+      tags:
+      - Wallet
+  /wallet/entries:
+    get:
+      parameters:
+      - description: earned or spent; omit for both
+        enum:
+        - earned
+        - spent
+        in: query
+        name: type
+        type: string
+      - description: Page, from 1
+        in: query
+        name: page
+        type: integer
+      - description: Items per page, up to 200
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  allOf:
+                  - $ref: '#/definitions/dto.Page'
+                  - properties:
+                      items:
+                        items:
+                          $ref: '#/definitions/dto.EntryResponse'
+                        type: array
+                    type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Earned or Spent history
+      tags:
+      - Wallet
+  /wins:
+    get:
+      description: One page of claimed coupons with code and expiry date, newest first.
+        There is no separate expired screen.
+      parameters:
+      - default: 1
+        description: Page number, from 1
+        in: query
+        name: page
+        type: integer
+      - default: 50
+        description: Items per page, 1 to 200
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.WinsPage'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: My wins
+      tags:
+      - Rewards
+securityDefinitions:
+  ApiKeyAuth:
+    description: Operations key for the /ops endpoints.
+    in: header
+    name: X-API-Key
+    type: apiKey
+  BearerAuth:
+    description: Type "Bearer " followed by the access token from /auth/otp/verify
+      (users) or /admin/auth/login (admins).
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

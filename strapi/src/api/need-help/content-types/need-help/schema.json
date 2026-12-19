@@ -1,0 +1,14 @@
+{
+  "kind": "singleType",
+  "collectionName": "need_helps",
+  "info": {
+    "singularName": "need-help",
+    "pluralName": "need-helps",
+    "displayName": "Need Help"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {}
+}

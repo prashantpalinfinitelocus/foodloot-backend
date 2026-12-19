@@ -1,0 +1,83 @@
+# Database and API on one host. Copy .env.example to .env first.
+#   docker compose up -d --build      start both
+#   docker compose up -d db           database only (for local `make run`)
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: foodloot-db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-foodloot}
+      POSTGRES_USER: ${DB_USER:-foodloot}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${DB_HOST_PORT:-5432}:5432"
+    volumes:
+      - foodloot_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-foodloot} -d ${DB_NAME:-foodloot}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    container_name: foodloot-api
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      PORT: "8080"
+      DB_HOST: db
+      DB_PORT: "5432"
+    ports:
+      - "${API_HOST_PORT:-8080}:8080"
+    restart: unless-stopped
+
+  # Strapi CMS for editable fields (campaign copy, partner content, FAQs). Secrets live in strapi/.env, not the API's .env.
+  cms-db:
+    image: postgres:16-alpine
+    container_name: foodloot-cms-db
+    environment:
+      POSTGRES_DB: foodloot_cms
+      POSTGRES_USER: strapi
+    env_file: strapi/.env
+    volumes:
+      - foodloot_cms_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U strapi -d foodloot_cms"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  cms:
+    build: ./strapi
+    container_name: foodloot-cms
+    # Run as the host user so content types saved from the builder stay owned by whoever deploys (set CMS_UID in .env).
+    user: "${CMS_UID:-1000}:${CMS_UID:-1000}"
+    depends_on:
+      cms-db:
+        condition: service_healthy
+    env_file: strapi/.env
+    environment:
+      DATABASE_HOST: cms-db
+      # The host is out of inotify instances (EMFILE), so the dev file watcher polls instead.
+      CHOKIDAR_USEPOLLING: "true"
+      CHOKIDAR_INTERVAL: "3000"
+    # src and config are bind mounts so builder changes persist; commit them from the server checkout.
+    volumes:
+      - ./strapi/src:/srv/app/src
+      - ./strapi/config:/srv/app/config
+      - foodloot_cms_uploads:/srv/app/public/uploads
+    ports:
+      - "${CMS_PORT:-8122}:1337"
+    restart: unless-stopped
+
+volumes:
+  foodloot_pgdata:
+  foodloot_cms_pgdata:
+  foodloot_cms_uploads:

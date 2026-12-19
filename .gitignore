@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+gcp-service-account.json
+firebase-service-account.json
+bin/
+coverage.out
+coverage.html
+/food-loot-be
+tmp/
+.DS_Store
