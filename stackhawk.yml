@@ -38,6 +38,9 @@ hawk:
   spider:
     base: false
   failureThreshold: high
+  # Cap each scan so a slow or rate-limited endpoint cannot stall the job; the platform keeps whatever was found.
+  scan:
+    maxDurationMinutes: 25
 tags:
   - name: _STACKHAWK_AGENT
     value: ${HAWK_AGENT:none}
