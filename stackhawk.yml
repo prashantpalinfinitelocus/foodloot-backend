@@ -17,7 +17,7 @@ app:
   authentication:
     usernamePassword:
       type: JSON
-      loginPath: /auth/otp/verify
+      loginPath: /backend/api/v1/auth/otp/verify
       usernameField: mobile
       passwordField: otp
       scanUsername: ${SCAN_MOBILE:9999222201}
@@ -32,7 +32,7 @@ app:
       value: Authorization
       tokenType: Bearer
     testPath:
-      path: /me
+      path: /backend/api/v1/me
       success: ".*200.*"
 hawk:
   spider:

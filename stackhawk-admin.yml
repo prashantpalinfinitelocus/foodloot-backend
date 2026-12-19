@@ -10,7 +10,7 @@ app:
   authentication:
     usernamePassword:
       type: JSON
-      loginPath: /admin/auth/login
+      loginPath: /backend/api/v1/admin/auth/login
       usernameField: email
       passwordField: password
       scanUsername: ${ADMIN_SCAN_USERNAME}
@@ -25,7 +25,7 @@ app:
       value: Authorization
       tokenType: Bearer
     testPath:
-      path: /admin/me
+      path: /backend/api/v1/admin/me
       success: ".*200.*"
 hawk:
   spider:
