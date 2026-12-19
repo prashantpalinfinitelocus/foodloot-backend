@@ -77,7 +77,7 @@ func NewRouter(svc Services, opts Options) (*gin.Engine, error) {
 		r.GET(strings.TrimRight(opts.BasePath, "/")+"/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 	}
 
-	api := r.Group(opts.BasePath)
+	api := r.Group(opts.BasePath, middleware.RequireUUIDQuery("partner_id", "reward_id", "batch_id", "actor_id"))
 	h.registerPublic(api)
 	h.registerUser(api.Group("", middleware.RequireUser(opts.Tokens)))
 	h.registerAdmin(api.Group("/admin"))

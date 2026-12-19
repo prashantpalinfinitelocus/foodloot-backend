@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 
 	"github.com/Infinite-Locus-Product/food-loot-be/internal/adapter/httpapi/dto"
 	"github.com/Infinite-Locus-Product/food-loot-be/internal/app/port"
@@ -169,6 +170,23 @@ func RequireAdmin(tokens port.TokenIssuer, lookup AdminLookup) gin.HandlerFunc {
 			return
 		}
 		c.Set(adminKey, admin)
+		c.Next()
+	}
+}
+
+// RequireUUIDQuery answers 400 when one of the named query parameters is present but not a UUID. These filters feed uuid
+// columns, and a malformed value would otherwise reach the database and come back as a 500.
+func RequireUUIDQuery(names ...string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		q := c.Request.URL.Query()
+		for _, name := range names {
+			if v := q.Get(name); v != "" {
+				if _, err := uuid.Parse(v); err != nil {
+					c.AbortWithStatusJSON(http.StatusBadRequest, dto.Envelope{Error: &dto.ErrorBody{Code: string(domain.CodeInvalidInput), Message: name + " must be a valid ID"}})
+					return
+				}
+			}
+		}
 		c.Next()
 	}
 }
