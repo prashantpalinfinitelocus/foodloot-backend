@@ -19,7 +19,7 @@ app:
     loggedOutIndicator: ".*401.*"
     tokenExtraction:
       type: TOKEN_PATH
-      value: data.access_token
+      value: "$.data.access_token"
     tokenAuthorization:
       type: HEADER
       value: Authorization
