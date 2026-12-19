@@ -1,0 +1,40 @@
+# StackHawk DAST configuration for the Food Loot admin API (bootstrap admin of the throwaway stack).
+app:
+  applicationId: ${APP_ID:3aa61282-1109-4a2c-ba54-6b83bb86262c}
+  env: ${APP_ENV:Development}
+  host: ${APP_HOST:http://localhost:8080/backend/api/v1}
+  openApiConf:
+    path: /backend/api/v1/swagger/doc.json
+  excludePaths:
+    - "/ops/.*"
+  authentication:
+    usernamePassword:
+      type: JSON
+      loginPath: /admin/auth/login
+      usernameField: email
+      passwordField: password
+      scanUsername: ${ADMIN_SCAN_USERNAME}
+      scanPassword: ${ADMIN_SCAN_PASSWORD}
+    loggedInIndicator: ".*200.*"
+    loggedOutIndicator: ".*401.*"
+    tokenExtraction:
+      type: TOKEN_PATH
+      value: data.access_token
+    tokenAuthorization:
+      type: HEADER
+      value: Authorization
+      tokenType: Bearer
+    testPath:
+      path: /admin/me
+      success: ".*200.*"
+hawk:
+  spider:
+    base: false
+  failureThreshold: high
+tags:
+  - name: _STACKHAWK_AGENT
+    value: ${HAWK_AGENT:none}
+  - name: _STACKHAWK_GIT_COMMIT_SHA
+    value: ${COMMIT_SHA:none}
+  - name: _STACKHAWK_GIT_BRANCH
+    value: ${BRANCH_NAME:none}
