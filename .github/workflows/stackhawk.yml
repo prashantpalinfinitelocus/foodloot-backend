@@ -30,6 +30,7 @@ jobs:
             echo "OTP_PROVIDER=log"
             echo "MIXCODE_PROVIDER=mock"
             echo "RUN_JOBS=false"
+            echo "RATE_LIMIT_DISABLED=true"
             echo "BOOTSTRAP_ADMIN_EMAIL=scan-admin@example.com"
             echo "BOOTSTRAP_ADMIN_PASSWORD=$(openssl rand -hex 16)"
           } > .env

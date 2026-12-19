@@ -16,6 +16,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -174,6 +175,13 @@ func RequireAdmin(tokens port.TokenIssuer, lookup AdminLookup) gin.HandlerFunc {
 
 // RateLimit allows limit requests per client IP per window on the routes it wraps. State is per process: it blunts
 // abuse on a single instance, while the OTP rules in the domain bound abuse across instances.
+// rateLimitsOff turns every limiter into a pass-through. It exists for throwaway test stacks (DAST scans send tens of
+// thousands of requests from one IP); config refuses it in production.
+var rateLimitsOff atomic.Bool
+
+// DisableRateLimits switches the per-route limiters off for this process.
+func DisableRateLimits() { rateLimitsOff.Store(true) }
+
 func RateLimit(limit int, window time.Duration) gin.HandlerFunc {
 	return rateLimitBy(limit, window, func(c *gin.Context) string { return ClientIP(c) })
 }
@@ -194,6 +202,10 @@ func rateLimitBy(limit int, window time.Duration, who func(*gin.Context) string)
 		swept   = time.Now()
 	)
 	return func(c *gin.Context) {
+		if rateLimitsOff.Load() {
+			c.Next()
+			return
+		}
 		now := time.Now()
 		key := who(c) + "|" + c.FullPath()
 		mu.Lock()

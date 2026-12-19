@@ -83,6 +83,10 @@ func New(ctx context.Context, cfg config.Config) (*App, error) {
 	}
 	feeds := app.NewVoucherFeedService(store, clock, ids, audit, box, voucherfeed.NewClient(voucherfeed.Config{Timeout: cfg.FeedTimeout}), coupons)
 
+	if cfg.RateLimitDisabled {
+		slog.Warn("RATE_LIMIT_DISABLED is set: request limiters are off. Never use this outside testing.")
+		middleware.DisableRateLimits()
+	}
 	authOpts := []app.AuthOption{}
 	if cfg.OTPFixedCode != "" {
 		slog.Warn("OTP_FIXED_CODE is set: every OTP is the same fixed code. Never use this outside testing.")

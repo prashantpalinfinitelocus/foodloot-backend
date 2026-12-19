@@ -44,8 +44,10 @@ type Config struct {
 
 	OTPProvider  string
 	OTPFixedCode string
-	OTPBypass    string // "mobile:otp,mobile:otp"; see domain.ParseOTPBypass
-	Infobip      Infobip
+	// RateLimitDisabled turns the per-route request limiters off. Testing only (DAST in a throwaway stack); refused in production.
+	RateLimitDisabled bool
+	OTPBypass         string // "mobile:otp,mobile:otp"; see domain.ParseOTPBypass
+	Infobip           Infobip
 
 	MixProvider string
 	Mix         Mix
@@ -167,6 +169,7 @@ func Load() (Config, error) {
 		BcryptCost:        e.integer("BCRYPT_COST", 12),
 		OTPProvider:       e.str("OTP_PROVIDER", "log"),
 		OTPFixedCode:      e.str("OTP_FIXED_CODE", ""),
+		RateLimitDisabled: e.boolean("RATE_LIMIT_DISABLED", false),
 		OTPBypass:         e.str("OTP_BYPASS", defaultBypass(e.str("APP_ENV", "development"))),
 		Infobip: Infobip{
 			BaseURL: e.str("INFOBIP_BASE_URL", ""), APIKey: e.str("INFOBIP_API_KEY", ""), Sender: e.str("INFOBIP_SENDER", "COKEBY"),
@@ -249,6 +252,9 @@ func (c Config) validate() []error {
 		}
 		if c.OTPFixedCode != "" {
 			errs = append(errs, errors.New("OTP_FIXED_CODE must not be set in production"))
+		}
+		if c.RateLimitDisabled {
+			errs = append(errs, errors.New("RATE_LIMIT_DISABLED must not be set in production"))
 		}
 		if c.MixProvider == "mock" {
 			errs = append(errs, errors.New("MIXCODE_PROVIDER=mock must not be used in production"))
