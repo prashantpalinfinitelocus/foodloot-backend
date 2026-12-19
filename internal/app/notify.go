@@ -165,7 +165,7 @@ func (s *NotificationService) Process(ctx context.Context, id string) error {
 	n, err := s.store.Repos().Notifications.Get(ctx, id)
 	if err != nil {
 		if e := domain.AsError(err); e != nil && e.Kind == domain.KindNotFound {
-			slog.WarnContext(ctx, "queued notification no longer exists", "id", id)
+			slog.WarnContext(ctx, "queued notification no longer exists", "id", domain.LogSafe(id))
 			return nil
 		}
 		return fmt.Errorf("load notification: %w", err)

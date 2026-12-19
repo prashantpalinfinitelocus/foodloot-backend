@@ -113,7 +113,7 @@ func (s *AuthService) RequestOTP(ctx context.Context, rawMobile string) error {
 		return err
 	}
 	if err := s.sms.Send(ctx, mobile, code); err != nil {
-		slog.ErrorContext(ctx, "otp send failed", "mobile", mobile.Masked(), "error", err)
+		slog.ErrorContext(ctx, "otp send failed", "mobile", domain.LogSafe(mobile.Masked()), "error", domain.LogSafe(err.Error()))
 		// Forget the challenge so a failed send neither starts the cooldown nor counts against the hourly allowance.
 		if delErr := repos.OTPs.Delete(context.WithoutCancel(ctx), challenge.ID); delErr != nil {
 			slog.ErrorContext(ctx, "could not discard unsent otp", "error", delErr)

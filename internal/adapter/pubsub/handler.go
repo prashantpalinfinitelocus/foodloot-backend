@@ -3,6 +3,7 @@ package pubsub
 import (
 	"context"
 	"encoding/json"
+	"github.com/Infinite-Locus-Product/food-loot-be/internal/domain"
 	"io"
 	"log/slog"
 	"net/http"
@@ -43,12 +44,12 @@ func PushHandler(p Processor) http.Handler {
 		}
 		id, err := decodeNotification(env.Message.Data)
 		if err != nil {
-			slog.WarnContext(r.Context(), "push: unusable message", "message", env.Message.MessageID, "error", err)
+			slog.WarnContext(r.Context(), "push: unusable message", "message", domain.LogSafe(env.Message.MessageID), "error", domain.LogSafe(err.Error()))
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}
 		if err := p.Process(r.Context(), id); err != nil {
-			slog.ErrorContext(r.Context(), "push: notification not processed, will be redelivered", "notification", id, "error", err)
+			slog.ErrorContext(r.Context(), "push: notification not processed, will be redelivered", "notification", domain.LogSafe(id), "error", domain.LogSafe(err.Error()))
 			http.Error(w, "try again", http.StatusInternalServerError)
 			return
 		}

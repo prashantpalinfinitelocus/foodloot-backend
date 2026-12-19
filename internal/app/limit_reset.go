@@ -50,6 +50,6 @@ func (s *LimitResetService) ResetDaily(ctx context.Context, rawMobile string) (*
 		return nil, err
 	}
 	res.Today = Allowance{ValidLimit: domain.DailyValidCodeLimit, TriesLeft: domain.DailyInvalidAttemptLimit}
-	slog.Info("ops reset the daily code limits", "mobile", mobile.Masked(), "entries_cleared", res.Cleared)
+	slog.Info("ops reset the daily code limits", "mobile", domain.LogSafe(mobile.Masked()), "entries_cleared", res.Cleared)
 	return res, nil
 }

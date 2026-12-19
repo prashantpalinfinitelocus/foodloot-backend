@@ -206,7 +206,7 @@ func (s *ClaimService) replay(ctx context.Context, r port.Repositories, prior *d
 func (s *ClaimService) recordFailure(ctx context.Context, userID string, err error) {
 	de := domain.AsError(err)
 	if de.Kind == domain.KindInternal {
-		slog.ErrorContext(ctx, "claim failed", "user", userID, "error", err)
+		slog.ErrorContext(ctx, "claim failed", "user", domain.LogSafe(userID), "error", domain.LogSafe(err.Error()))
 		return
 	}
 	s.counter.Count(ctx, domain.MetricClaimFailedPrefx+string(de.Code))

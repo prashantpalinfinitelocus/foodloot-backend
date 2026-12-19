@@ -21,7 +21,7 @@ type LogSender struct{}
 var _ port.OTPSender = LogSender{}
 
 func (LogSender) Send(ctx context.Context, mobile domain.Mobile, code string) error {
-	slog.WarnContext(ctx, "OTP (log sender, not delivered)", "mobile", mobile.Masked(), "otp", code)
+	slog.WarnContext(ctx, "OTP (log sender, not delivered)", "mobile", domain.LogSafe(mobile.Masked()), "otp", domain.LogSafe(code))
 	return nil
 }
 

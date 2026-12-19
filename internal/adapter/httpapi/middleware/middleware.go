@@ -4,10 +4,12 @@ package middleware
 
 import (
 	"context"
+	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/hex"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"slices"
@@ -73,8 +75,8 @@ func AccessLog() gin.HandlerFunc {
 		if c.Writer.Status() >= 500 {
 			level = slog.LevelError
 		}
-		slog.Log(c.Request.Context(), level, "http", "method", c.Request.Method, "route", route, "status", c.Writer.Status(),
-			"ms", time.Since(start).Milliseconds(), "ip", ClientIP(c), "request_id", RequestID(c))
+		slog.Log(c.Request.Context(), level, "http", "method", domain.LogSafe(c.Request.Method), "route", domain.LogSafe(route), "status", c.Writer.Status(),
+			"ms", time.Since(start).Milliseconds(), "ip", domain.LogSafe(ClientIP(c)), "request_id", domain.LogSafe(RequestID(c)))
 	}
 }
 
@@ -83,7 +85,7 @@ func Recover() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		defer func() {
 			if r := recover(); r != nil {
-				slog.ErrorContext(c.Request.Context(), "panic", "panic", r, "request_id", RequestID(c), "route", c.FullPath())
+				slog.ErrorContext(c.Request.Context(), "panic", "panic", domain.LogSafe(fmt.Sprint(r)), "request_id", domain.LogSafe(RequestID(c)), "route", domain.LogSafe(c.FullPath()))
 				c.AbortWithStatusJSON(http.StatusInternalServerError, dto.Envelope{Error: &dto.ErrorBody{Code: string(domain.CodeInternal), Message: "Something went wrong. Please try again."}})
 			}
 		}()
@@ -226,10 +228,21 @@ const APIKeyHeader = "X-API-Key" // #nosec G101 -- the name of an HTTP header, n
 // RequireAPIKey admits only requests that present the configured key in X-API-Key. Both sides are hashed first so the comparison
 // takes the same time whatever the key's length or how much of it matches.
 func RequireAPIKey(key string) gin.HandlerFunc {
-	want := sha256.Sum256([]byte(key))
+	// Both sides are MACed with a random per-process key, so the comparison takes the same time whatever the
+	// header's length. Nothing is stored or reversible: the key never leaves memory.
+	macKey := make([]byte, 32)
+	if _, err := rand.Read(macKey); err != nil {
+		panic("api key middleware: no randomness: " + err.Error())
+	}
+	mac := func(v string) []byte {
+		h := hmac.New(sha256.New, macKey)
+		h.Write([]byte(v))
+		return h.Sum(nil)
+	}
+	want := mac(key)
 	return func(c *gin.Context) {
-		got := sha256.Sum256([]byte(c.GetHeader(APIKeyHeader)))
-		if key == "" || subtle.ConstantTimeCompare(got[:], want[:]) != 1 {
+		got := mac(c.GetHeader(APIKeyHeader))
+		if key == "" || subtle.ConstantTimeCompare(got, want) != 1 {
 			unauthorized(c, "a valid X-API-Key is required")
 			return
 		}

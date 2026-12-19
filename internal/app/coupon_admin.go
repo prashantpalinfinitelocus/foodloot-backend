@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"fmt"
 	"sort"
 	"strings"
 
@@ -143,7 +144,7 @@ func (s *CouponAdminService) stage(ctx context.Context, r port.Repositories, in 
 
 	now := s.clock.Now()
 	valid, rowErrs, errorRows := ValidateCouponRows(rows, existing, now)
-	byReward, valid, routeErrs := router.route(valid)
+	byReward, _, routeErrs := router.route(valid)
 	rowErrs, errorRows = addErrors(rowErrs, errorRows, routeErrs)
 	var staged []stagedCoupon
 	var perReward []domain.BatchReward
@@ -283,7 +284,7 @@ func (rt *rewardRouter) route(rows []CouponRow) (map[string][]CouponRow, []Coupo
 		case row.Reward != "":
 			rw = rt.byKey[strings.ToLower(row.Reward)]
 			if rw == nil {
-				errs = append(errs, domain.RowError{Row: row.Line, Code: row.Code, Reason: "unknown reward '" + row.Reward + "' for this partner"})
+				errs = append(errs, domain.RowError{Row: row.Line, Code: row.Code, Reason: fmt.Sprintf("unknown reward %q for this partner", row.Reward)})
 				continue
 			}
 		case rw == nil:
