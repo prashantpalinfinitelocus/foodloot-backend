@@ -11,7 +11,7 @@ jobs:
   dast:
     name: DAST scan of the Food Loot API
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 45
     permissions:
       contents: read
     steps:
@@ -60,7 +60,7 @@ jobs:
         run: |
           status=0
           for config in stackhawk.yml stackhawk-admin.yml; do
-            docker run --rm --network host \
+            timeout -s TERM 600 docker run --rm --network host \
               -v "$PWD:/hawk:rw" \
               -e API_KEY="$HAWK_API_KEY" \
               -e ADMIN_SCAN_USERNAME -e ADMIN_SCAN_PASSWORD \
