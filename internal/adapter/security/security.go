@@ -42,6 +42,7 @@ func NewJWTIssuer(userSecret, adminSecret, issuer string) *JWTIssuer {
 type tokenClaims struct {
 	Kind string `json:"knd"`
 	Role string `json:"rol,omitempty"`
+	Sid  string `json:"sid,omitempty"`
 	jwt.RegisteredClaims
 }
 
@@ -52,13 +53,16 @@ func (j *JWTIssuer) secretFor(kind port.TokenKind) []byte {
 	return j.userSecret
 }
 
-func (j *JWTIssuer) Issue(subject string, kind port.TokenKind, role domain.Role, ttl time.Duration) (string, error) {
+func (j *JWTIssuer) Issue(subject string, kind port.TokenKind, role domain.Role, ttl time.Duration, sid ...string) (string, error) {
 	now := time.Now()
 	claims := tokenClaims{
 		Kind: string(kind), Role: string(role),
 		RegisteredClaims: jwt.RegisteredClaims{
 			Subject: subject, Issuer: j.issuer, IssuedAt: jwt.NewNumericDate(now), ExpiresAt: jwt.NewNumericDate(now.Add(ttl)), ID: uuid.NewString(),
 		},
+	}
+	if len(sid) > 0 {
+		claims.Sid = sid[0]
 	}
 	return jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(j.secretFor(kind))
 }
@@ -76,7 +80,7 @@ func (j *JWTIssuer) Parse(raw string) (port.Claims, error) {
 	if kind != port.TokenUser && kind != port.TokenAdmin {
 		return port.Claims{}, errors.New("unknown token kind")
 	}
-	return port.Claims{Subject: claims.Subject, Kind: kind, Role: domain.Role(claims.Role), ExpiresAt: claims.ExpiresAt.Time}, nil
+	return port.Claims{Subject: claims.Subject, Kind: kind, Role: domain.Role(claims.Role), Sid: claims.Sid, ExpiresAt: claims.ExpiresAt.Time}, nil
 }
 
 type BcryptHasher struct{ cost int }

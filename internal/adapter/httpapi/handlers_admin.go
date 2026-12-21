@@ -112,7 +112,7 @@ func (h *Handlers) createAdmin(c *gin.Context) {
 //	@Param			id		path		string					true	"Admin ID"
 //	@Param			body	body		dto.UpdateAdminRequest	true	"Changes"
 //	@Success		200		{object}	dto.Envelope{data=dto.AdminResponse}
-//	@Router			/admin/users/{id} [patch]
+//	@Router			/admin/users/{id}/update [post]
 func (h *Handlers) updateAdmin(c *gin.Context) {
 	var req dto.UpdateAdminRequest
 	if !bind(c, &req) {

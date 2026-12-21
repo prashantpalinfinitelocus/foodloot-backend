@@ -13,11 +13,11 @@ import (
 func (e *env) adminClient() *client {
 	e.t.Helper()
 	c := &client{t: e.t, handler: e.router()}
-	_, err := e.adminAuth.Bootstrap(e.ctx, app.NewAdmin{Email: "boss@example.com", Name: "Boss", Password: "correct-horse-battery"})
+	_, err := e.adminAuth.Bootstrap(e.ctx, app.NewAdmin{Email: "boss@example.com", Name: "Boss", Password: "correct-horse-battery-9!"})
 	require.NoError(e.t, err)
 	login := data[struct {
 		AccessToken string `json:"access_token"`
-	}](e.t, c.do("POST", "/admin/auth/login", map[string]string{"email": "boss@example.com", "password": "correct-horse-battery"}))
+	}](e.t, c.do("POST", "/admin/auth/login", map[string]string{"email": "boss@example.com", "password": "correct-horse-battery-9!"}))
 	return c.as(login.AccessToken)
 }
 

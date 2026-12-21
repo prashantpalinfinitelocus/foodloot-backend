@@ -4,6 +4,7 @@ import (
 	"net/mail"
 	"strings"
 	"time"
+	"unicode"
 )
 
 type Role string
@@ -68,9 +69,25 @@ func NewAdminEmail(raw string) (string, error) {
 
 const MinPasswordLength = 10
 
+// ValidatePassword enforces the Coca-Cola standard: at least 10 characters (the standard asks for 8) with a letter, a
+// number and a special character.
 func ValidatePassword(p string) error {
 	if len(p) < MinPasswordLength {
 		return Validation(CodeInvalidInput, "password must be at least 10 characters")
+	}
+	var letter, digit, special bool
+	for _, r := range p {
+		switch {
+		case unicode.IsLetter(r):
+			letter = true
+		case unicode.IsDigit(r):
+			digit = true
+		case !unicode.IsSpace(r):
+			special = true
+		}
+	}
+	if !letter || !digit || !special {
+		return Validation(CodeInvalidInput, "password needs a letter, a number and a special character")
 	}
 	return nil
 }

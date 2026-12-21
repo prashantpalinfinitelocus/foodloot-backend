@@ -26,6 +26,32 @@ type Address struct {
 
 func (a Address) IsEmpty() bool { return a == Address{} }
 
+// Validate checks every address field on the server (the browser form is not trusted): lengths, the characters a real
+// address uses, and a 6-digit pincode that cannot start with 0.
+func (a Address) Validate() error {
+	for name, v := range map[string]string{"address line 1": a.Line1, "address line 2": a.Line2, "city": a.City, "state": a.State} {
+		if utf8.RuneCountInString(v) > 200 {
+			return Validation(CodeInvalidInput, name+" is too long")
+		}
+		for _, r := range v {
+			if !(unicode.IsLetter(r) || unicode.IsDigit(r) || unicode.IsMark(r) || strings.ContainsRune(" ,.-/#()'&:", r)) {
+				return Validation(CodeInvalidInput, name+" has a character that is not allowed")
+			}
+		}
+	}
+	if a.Pincode != "" {
+		if len(a.Pincode) != 6 || a.Pincode[0] == '0' {
+			return Validation(CodeInvalidInput, "pincode must be 6 digits")
+		}
+		for _, r := range a.Pincode {
+			if r < '0' || r > '9' {
+				return Validation(CodeInvalidInput, "pincode must be 6 digits")
+			}
+		}
+	}
+	return nil
+}
+
 type User struct {
 	ID               string
 	Mobile           Mobile
@@ -55,6 +81,9 @@ func (u *User) Complete(o Onboarding, now time.Time) error {
 	if err := u.applyProfile(o.Name, o.Email); err != nil {
 		return err
 	}
+	if err := o.Address.Validate(); err != nil {
+		return err
+	}
 	u.Address = o.Address
 	u.TermsAcceptedAt = &now
 	u.ProfileCompleted = true
@@ -73,7 +102,7 @@ func (u *User) applyProfile(name, email string) error {
 	}
 	email = strings.TrimSpace(strings.ToLower(email))
 	if email != "" {
-		if _, err := mail.ParseAddress(email); err != nil || len(email) > 254 {
+		if addr, err := mail.ParseAddress(email); err != nil || addr.Address != email || len(email) > 254 || strings.ContainsAny(email, "<>\r\n\" ,;") {
 			return Validation(CodeInvalidInput, "email is not valid")
 		}
 	}

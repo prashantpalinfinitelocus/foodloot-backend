@@ -170,10 +170,10 @@ func TestVoucherReportFiltersAndPeriods(t *testing.T) {
 func TestVoucherReportNeedsCodePermission(t *testing.T) {
 	e := newEnv(t)
 	boss := e.adminClient()
-	data[map[string]any](t, boss.do("POST", "/admin/users", map[string]any{"email": "v@example.com", "name": "TCCC", "password": "long-enough-pass", "role": "tccc_viewer"}))
+	data[map[string]any](t, boss.do("POST", "/admin/users", map[string]any{"email": "v@example.com", "name": "TCCC", "password": "long-enough-pass-9!", "role": "tccc_viewer"}))
 	login := data[struct {
 		AccessToken string `json:"access_token"`
-	}](t, boss.do("POST", "/admin/auth/login", map[string]string{"email": "v@example.com", "password": "long-enough-pass"}))
+	}](t, boss.do("POST", "/admin/auth/login", map[string]string{"email": "v@example.com", "password": "long-enough-pass-9!"}))
 	_, rec := e.download(boss.as(login.AccessToken), "period=campaign")
 	assert.Equal(t, 403, rec.Status, "the file holds live voucher codes")
 }

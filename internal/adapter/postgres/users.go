@@ -102,7 +102,10 @@ func (r *otpRepo) DeleteExpired(ctx context.Context, before time.Time) (int64, e
 type refreshRepo struct{ db *gorm.DB }
 
 func (r *refreshRepo) Create(ctx context.Context, t *port.RefreshToken) error {
-	m := refreshTokenModel{ID: t.ID, UserID: t.UserID, TokenHash: t.TokenHash, ExpiresAt: t.ExpiresAt, CreatedAt: t.CreatedAt}
+	m := refreshTokenModel{ID: t.ID, UserID: t.UserID, TokenHash: t.TokenHash, FamilyID: t.FamilyID, ExpiresAt: t.ExpiresAt, CreatedAt: t.CreatedAt}
+	if !t.LoginAt.IsZero() {
+		m.LoginAt = &t.LoginAt
+	}
 	return mapErr(r.db.WithContext(ctx).Create(&m).Error, "refresh token")
 }
 
@@ -112,6 +115,17 @@ func (r *refreshRepo) GetByHash(ctx context.Context, hash string) (*port.Refresh
 		return nil, mapErr(err, "refresh token")
 	}
 	return m.toPort(), nil
+}
+
+func (r *refreshRepo) FamilyActive(ctx context.Context, familyID string, now time.Time) (bool, error) {
+	var n int64
+	err := r.db.WithContext(ctx).Model(&refreshTokenModel{}).
+		Where("family_id = ? AND revoked_at IS NULL AND expires_at > ?", familyID, now).Limit(1).Count(&n).Error
+	return n > 0, mapErr(err, "refresh token")
+}
+
+func (r *refreshRepo) RevokeFamily(ctx context.Context, familyID string, now time.Time) error {
+	return mapErr(r.db.WithContext(ctx).Model(&refreshTokenModel{}).Where("family_id = ? AND revoked_at IS NULL", familyID).Update("revoked_at", now).Error, "refresh token")
 }
 
 func (r *refreshRepo) Revoke(ctx context.Context, id string, now time.Time) error {

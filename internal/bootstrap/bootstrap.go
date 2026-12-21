@@ -102,7 +102,7 @@ func New(ctx context.Context, cfg config.Config) (*App, error) {
 		authOpts = append(authOpts, app.WithOTPBypass(bypass))
 	}
 	auth := app.NewAuthService(store, otpSender(cfg), tokens, secrets, clock, ids, fraud, metrics,
-		app.AuthConfig{OTPPepper: cfg.OTPPepper, AccessTTL: cfg.AccessTTL, RefreshTTL: cfg.RefreshTTL}, authOpts...)
+		app.AuthConfig{OTPPepper: cfg.OTPPepper, AccessTTL: cfg.AccessTTL, RefreshTTL: cfg.RefreshTTL, RefreshIdleTTL: cfg.RefreshIdleTTL}, authOpts...)
 	adminAuth := app.NewAdminAuthService(store, security.NewBcryptHasher(cfg.BcryptCost), tokens, clock, ids, audit, cfg.AdminTTL)
 
 	a := &App{
@@ -208,7 +208,10 @@ func (a *App) bootstrapAdmin(ctx context.Context) error {
 func (a *App) Router(swaggerEnabled bool) (*gin.Engine, error) {
 	return httpapi.NewRouter(a.Services, httpapi.Options{
 		BasePath: a.Config.BasePath, CORSOrigins: a.Config.CORSOrigins, TrustedProxies: a.Config.TrustedProxies, Tokens: a.Tokens, OpsAPIKey: a.Config.OpsAPIKey,
-		Edge: middleware.EdgeConfig{Enabled: a.Config.Edge.Enabled, GeoHeader: a.Config.Edge.GeoHeader, IPHeader: a.Config.Edge.IPHeader, ASNHeader: a.Config.Edge.ASNHeader},
+		AllowedHosts: a.Config.AllowedHosts, SessionActive: a.Services.Auth.SessionActive,
+		InternalKey: a.Config.InternalAPIKey,
+		RateLimit:   middleware.RateLimitConfig{Reads: a.Config.RateReadPerMin, Writes: a.Config.RateWritePerMin, InternalReads: a.Config.RateInternalReadPerMin, InternalWrites: a.Config.RateInternalWritePerMin, Window: time.Minute},
+		Edge:        middleware.EdgeConfig{Enabled: a.Config.Edge.Enabled, GeoHeader: a.Config.Edge.GeoHeader, IPHeader: a.Config.Edge.IPHeader, ASNHeader: a.Config.Edge.ASNHeader},
 		Ready: func(ctx context.Context) error {
 			sqlDB, err := a.DB.DB()
 			if err != nil {

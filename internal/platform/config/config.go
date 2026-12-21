@@ -19,6 +19,15 @@ type Config struct {
 	CORSOrigins    []string
 	TrustedProxies []string
 	SwaggerHost    string
+	// SwaggerEnabled serves the API docs. Off unless asked for; development always has them.
+	SwaggerEnabled bool
+	// AllowedHosts are the Host header values the API answers to (empty = any, for local runs).
+	AllowedHosts []string
+	// RateReadPerMin and RateWritePerMin are the blanket per-client limits on reads and writes.
+	RateReadPerMin, RateWritePerMin int
+	// InternalAPIKey is shared with the website (X-Internal-Key). Its calls get the larger internal allowance below.
+	InternalAPIKey                                  string
+	RateInternalReadPerMin, RateInternalWritePerMin int
 	// OpsAPIKey protects the /ops endpoints (X-API-Key); empty leaves them off.
 	OpsAPIKey string
 	Push      Push
@@ -31,7 +40,8 @@ type Config struct {
 	AdminJWTSecret string
 	JWTIssuer      string
 	AccessTTL      time.Duration
-	RefreshTTL     time.Duration
+	RefreshTTL     time.Duration // the longest one login lasts, however often it is refreshed
+	RefreshIdleTTL time.Duration // how long a refresh token survives unused
 	AdminTTL       time.Duration
 	OTPPepper      string
 	CodePepper     string
@@ -135,7 +145,11 @@ func Load() (Config, error) {
 		CORSOrigins:    e.list("CORS_ALLOWED_ORIGINS", "http://localhost:3000"),
 		TrustedProxies: e.list("TRUSTED_PROXIES", ""),
 		SwaggerHost:    e.str("SWAGGER_HOST", ""),
-		OpsAPIKey:      e.str("OPS_API_KEY", ""),
+		SwaggerEnabled: e.boolean("SWAGGER_ENABLED", false),
+		AllowedHosts:   e.list("ALLOWED_HOSTS", ""),
+		RateReadPerMin: e.integer("RATE_LIMIT_READ_PER_MIN", 90), RateWritePerMin: e.integer("RATE_LIMIT_WRITE_PER_MIN", 10),
+		InternalAPIKey: e.str("INTERNAL_API_KEY", ""), RateInternalReadPerMin: e.integer("RATE_LIMIT_INTERNAL_READ_PER_MIN", 900), RateInternalWritePerMin: e.integer("RATE_LIMIT_INTERNAL_WRITE_PER_MIN", 100),
+		OpsAPIKey: e.str("OPS_API_KEY", ""),
 		Push: Push{
 			FCMServiceAccount: e.str("FCM_SERVICE_ACCOUNT_JSON", ""), SiteURL: e.str("PUSH_SITE_URL", "https://foodloot.coke2home.com"),
 			QuietFrom: e.integer("PUSH_QUIET_FROM_HOUR", 21), QuietTo: e.integer("PUSH_QUIET_TO_HOUR", 9),
@@ -159,7 +173,8 @@ func Load() (Config, error) {
 		JWTIssuer:         e.str("JWT_ISSUER", "food-loot"),
 		AccessTTL:         e.duration("JWT_ACCESS_TOKEN_EXPIRY", 15*time.Minute),
 		RefreshTTL:        e.duration("JWT_REFRESH_TOKEN_EXPIRY", 24*time.Hour),
-		AdminTTL:          e.duration("ADMIN_TOKEN_EXPIRY", 8*time.Hour),
+		RefreshIdleTTL:    e.duration("JWT_REFRESH_IDLE_TIMEOUT", 20*time.Minute), // access token + 5 minutes for the site to refresh
+		AdminTTL:          e.duration("ADMIN_TOKEN_EXPIRY", 30*time.Minute),
 		OTPPepper:         e.str("OTP_PEPPER", ""),
 		CodePepper:        e.str("CODE_PEPPER", ""),
 		FeedKey:           e.str("FEED_ENCRYPTION_KEY", ""),
@@ -213,6 +228,12 @@ func (c Config) validate() []error {
 	need("ADMIN_JWT_SECRET_KEY", c.AdminJWTSecret)
 	need("OTP_PEPPER", c.OTPPepper)
 	need("CODE_PEPPER", c.CodePepper)
+	if c.RefreshIdleTTL <= c.AccessTTL {
+		errs = append(errs, errors.New("JWT_REFRESH_IDLE_TIMEOUT must be longer than JWT_ACCESS_TOKEN_EXPIRY, or active users are signed out at every refresh"))
+	}
+	if c.RefreshTTL < c.RefreshIdleTTL {
+		errs = append(errs, errors.New("JWT_REFRESH_TOKEN_EXPIRY must not be shorter than JWT_REFRESH_IDLE_TIMEOUT"))
+	}
 	if c.JWTSecret != "" && c.JWTSecret == c.AdminJWTSecret {
 		errs = append(errs, errors.New("JWT_SECRET_KEY and ADMIN_JWT_SECRET_KEY must differ"))
 	}

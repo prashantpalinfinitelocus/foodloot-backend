@@ -115,7 +115,7 @@ func TestAPIPublicEndpointsAndErrorShape(t *testing.T) {
 	assert.NotContains(t, cfg, "coin_step", "the earning formula is never exposed")
 
 	all := c.do("GET", "/content", nil)
-	assert.Equal(t, "public, max-age=60", all.Header.Get("Cache-Control"))
+	assert.Contains(t, all.Header.Get("Cache-Control"), "no-store")
 	blocks := data[map[string]any](t, all)
 	assert.Equal(t, map[string]any{"name": "Food Loot"}, blocks["campaign"])
 	assert.Len(t, blocks["partners"], 1)
@@ -284,17 +284,17 @@ func TestAPIUserAndAdminTokensAreNotInterchangeable(t *testing.T) {
 
 	assert.Equal(t, 401, u.do("GET", "/admin/me", nil).Status, "a user token cannot open admin endpoints")
 
-	created, err := e.adminAuth.Bootstrap(e.ctx, app.NewAdmin{Email: "boss@example.com", Name: "Boss", Password: "correct-horse-battery"})
+	created, err := e.adminAuth.Bootstrap(e.ctx, app.NewAdmin{Email: "boss@example.com", Name: "Boss", Password: "correct-horse-battery-9!"})
 	require.NoError(t, err)
 	require.True(t, created)
-	again, err := e.adminAuth.Bootstrap(e.ctx, app.NewAdmin{Email: "other@example.com", Name: "Other", Password: "correct-horse-battery"})
+	again, err := e.adminAuth.Bootstrap(e.ctx, app.NewAdmin{Email: "other@example.com", Name: "Other", Password: "correct-horse-battery-9!"})
 	require.NoError(t, err)
 	assert.False(t, again, "bootstrap only ever creates the first admin")
 
 	assert.Equal(t, 401, c.do("POST", "/admin/auth/login", map[string]string{"email": "boss@example.com", "password": "wrong-password-1"}).Status)
 	login := data[struct {
 		AccessToken string `json:"access_token"`
-	}](t, c.do("POST", "/admin/auth/login", map[string]string{"email": "boss@example.com", "password": "correct-horse-battery"}))
+	}](t, c.do("POST", "/admin/auth/login", map[string]string{"email": "boss@example.com", "password": "correct-horse-battery-9!"}))
 	admin := c.as(login.AccessToken)
 	assert.Equal(t, 200, admin.do("GET", "/admin/me", nil).Status)
 	assert.Equal(t, 401, admin.do("GET", "/wallet", nil).Status, "an admin token cannot act as a user")
@@ -303,11 +303,11 @@ func TestAPIUserAndAdminTokensAreNotInterchangeable(t *testing.T) {
 func TestAPIAdminCatalogueAndCouponWorkflow(t *testing.T) {
 	e := newEnv(t)
 	c := &client{t: t, handler: e.router()}
-	_, err := e.adminAuth.Bootstrap(e.ctx, app.NewAdmin{Email: "boss@example.com", Name: "Boss", Password: "correct-horse-battery"})
+	_, err := e.adminAuth.Bootstrap(e.ctx, app.NewAdmin{Email: "boss@example.com", Name: "Boss", Password: "correct-horse-battery-9!"})
 	require.NoError(t, err)
 	login := data[struct {
 		AccessToken string `json:"access_token"`
-	}](t, c.do("POST", "/admin/auth/login", map[string]string{"email": "boss@example.com", "password": "correct-horse-battery"}))
+	}](t, c.do("POST", "/admin/auth/login", map[string]string{"email": "boss@example.com", "password": "correct-horse-battery-9!"}))
 	admin := c.as(login.AccessToken)
 
 	partner := data[map[string]any](t, admin.do("POST", "/admin/partners", map[string]any{"slug": "wow-momo", "name": "Wow! Momo", "show_low_stock": true, "active": true}))
@@ -395,10 +395,10 @@ func TestAPIAdminCatalogueAndCouponWorkflow(t *testing.T) {
 	assert.GreaterOrEqual(t, audit.Total, 8, "every admin action is logged")
 	assert.NotEmpty(t, audit.Items[0]["actor_email"], "with who did it")
 
-	assert.Equal(t, 201, admin.do("POST", "/admin/users", map[string]any{"email": "viewer@example.com", "name": "TCCC", "password": "long-enough-pass", "role": "tccc_viewer"}).Status)
+	assert.Equal(t, 201, admin.do("POST", "/admin/users", map[string]any{"email": "viewer@example.com", "name": "TCCC", "password": "long-enough-pass-9!", "role": "tccc_viewer"}).Status)
 	vLogin := data[struct {
 		AccessToken string `json:"access_token"`
-	}](t, c.do("POST", "/admin/auth/login", map[string]string{"email": "viewer@example.com", "password": "long-enough-pass"}))
+	}](t, c.do("POST", "/admin/auth/login", map[string]string{"email": "viewer@example.com", "password": "long-enough-pass-9!"}))
 	viewer := c.as(vLogin.AccessToken)
 	assert.Equal(t, 200, viewer.do("GET", "/admin/dashboard/kpis", nil).Status)
 	assert.Equal(t, 403, viewer.do("GET", "/admin/coupons", nil).Status, "TCCC viewers get no coupon codes")
@@ -408,23 +408,23 @@ func TestAPIAdminCatalogueAndCouponWorkflow(t *testing.T) {
 func TestAPIDisabledAdminLosesAccessImmediately(t *testing.T) {
 	e := newEnv(t)
 	c := &client{t: t, handler: e.router()}
-	_, err := e.adminAuth.Bootstrap(e.ctx, app.NewAdmin{Email: "boss@example.com", Name: "Boss", Password: "correct-horse-battery"})
+	_, err := e.adminAuth.Bootstrap(e.ctx, app.NewAdmin{Email: "boss@example.com", Name: "Boss", Password: "correct-horse-battery-9!"})
 	require.NoError(t, err)
 	boss := c.as(data[struct {
 		AccessToken string `json:"access_token"`
-	}](t, c.do("POST", "/admin/auth/login", map[string]string{"email": "boss@example.com", "password": "correct-horse-battery"})).AccessToken)
+	}](t, c.do("POST", "/admin/auth/login", map[string]string{"email": "boss@example.com", "password": "correct-horse-battery-9!"})).AccessToken)
 
-	second := data[map[string]any](t, boss.do("POST", "/admin/users", map[string]any{"email": "ops@example.com", "name": "Ops", "password": "long-enough-pass", "role": "coupon_manager"}))
+	second := data[map[string]any](t, boss.do("POST", "/admin/users", map[string]any{"email": "ops@example.com", "name": "Ops", "password": "long-enough-pass-9!", "role": "coupon_manager"}))
 	ops := c.as(data[struct {
 		AccessToken string `json:"access_token"`
-	}](t, c.do("POST", "/admin/auth/login", map[string]string{"email": "ops@example.com", "password": "long-enough-pass"})).AccessToken)
+	}](t, c.do("POST", "/admin/auth/login", map[string]string{"email": "ops@example.com", "password": "long-enough-pass-9!"})).AccessToken)
 	assert.Equal(t, 200, ops.do("GET", "/admin/me", nil).Status)
 
-	assert.Equal(t, 200, boss.do("PATCH", "/admin/users/"+second["id"].(string), map[string]any{"active": false}).Status)
+	assert.Equal(t, 200, boss.do("POST", "/admin/users/"+second["id"].(string)+"/update", map[string]any{"active": false}).Status)
 	assert.Equal(t, 401, ops.do("GET", "/admin/me", nil).Status, "a deactivated admin's token stops working at once")
 
 	me := data[map[string]any](t, boss.do("GET", "/admin/me", nil))
-	last := boss.do("PATCH", "/admin/users/"+me["id"].(string), map[string]any{"active": false})
+	last := boss.do("POST", "/admin/users/"+me["id"].(string)+"/update", map[string]any{"active": false})
 	assert.Equal(t, 409, last.Status, "the last super admin cannot be disabled")
 	assert.Equal(t, domain.CodeConflict, domain.Code(last.code()))
 }

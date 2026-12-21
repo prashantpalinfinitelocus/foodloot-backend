@@ -79,7 +79,7 @@ definitions:
   dto.AdminLoginRequest:
     properties:
       email:
-        example: ops@example.com
+        example: ops@infinitelocus.com
         type: string
       password:
         type: string
@@ -1759,35 +1759,6 @@ paths:
       tags:
       - 'Admin: Coupons'
   /admin/coupon-batches/{id}:
-    delete:
-      description: 409 for a published batch.
-      parameters:
-      - description: Batch ID
-        in: path
-        name: id
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/dto.Envelope'
-            - properties:
-                data:
-                  $ref: '#/definitions/dto.DeleteResponse'
-              type: object
-        "409":
-          description: Conflict
-          schema:
-            $ref: '#/definitions/dto.Envelope'
-      security:
-      - BearerAuth: []
-      summary: Delete a staged or cancelled coupon batch
-      tags:
-      - 'Admin: Coupons'
     get:
       parameters:
       - description: Batch ID
@@ -1835,6 +1806,36 @@ paths:
       security:
       - BearerAuth: []
       summary: Cancel a staged batch
+      tags:
+      - 'Admin: Coupons'
+  /admin/coupon-batches/{id}/delete:
+    post:
+      description: 409 for a published batch.
+      parameters:
+      - description: Batch ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.DeleteResponse'
+              type: object
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Delete a staged or cancelled coupon batch
       tags:
       - 'Admin: Coupons'
   /admin/coupon-batches/{id}/errors.csv:
@@ -2317,35 +2318,6 @@ paths:
       tags:
       - 'Admin: Catalogue'
   /admin/partners/{id}:
-    delete:
-      description: 409 while the partner still has rewards or a voucher feed.
-      parameters:
-      - description: Partner ID
-        in: path
-        name: id
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/dto.Envelope'
-            - properties:
-                data:
-                  $ref: '#/definitions/dto.DeleteResponse'
-              type: object
-        "409":
-          description: Conflict
-          schema:
-            $ref: '#/definitions/dto.Envelope'
-      security:
-      - BearerAuth: []
-      summary: Delete a partner that has no rewards
-      tags:
-      - 'Admin: Catalogue'
     put:
       consumes:
       - application/json
@@ -2376,6 +2348,36 @@ paths:
       security:
       - BearerAuth: []
       summary: Edit a partner, including whether users see "Only X left"
+      tags:
+      - 'Admin: Catalogue'
+  /admin/partners/{id}/delete:
+    post:
+      description: 409 while the partner still has rewards or a voucher feed.
+      parameters:
+      - description: Partner ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.DeleteResponse'
+              type: object
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Delete a partner that has no rewards
       tags:
       - 'Admin: Catalogue'
   /admin/reports/{period}:
@@ -2540,46 +2542,6 @@ paths:
       tags:
       - 'Admin: Catalogue'
   /admin/rewards/{id}:
-    delete:
-      description: Refused with 409 while any coupon of the reward is claimed by a
-        user, or a voucher feed delivers to it. force=true removes the claims too,
-        but only when the server runs with ALLOW_FORCE_DELETE=true (test environments);
-        otherwise 403.
-      parameters:
-      - description: Reward ID
-        in: path
-        name: id
-        required: true
-        type: string
-      - description: Also delete claims by users (test environments only)
-        in: query
-        name: force
-        type: boolean
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/dto.Envelope'
-            - properties:
-                data:
-                  $ref: '#/definitions/dto.DeleteResponse'
-              type: object
-        "403":
-          description: Forbidden
-          schema:
-            $ref: '#/definitions/dto.Envelope'
-        "409":
-          description: Conflict
-          schema:
-            $ref: '#/definitions/dto.Envelope'
-      security:
-      - BearerAuth: []
-      summary: Delete a reward with its coupon batches, coupons and claims
-      tags:
-      - 'Admin: Catalogue'
     get:
       parameters:
       - description: Reward ID
@@ -2634,6 +2596,47 @@ paths:
       security:
       - BearerAuth: []
       summary: Edit a reward (coin cost, limits, terms, dates)
+      tags:
+      - 'Admin: Catalogue'
+  /admin/rewards/{id}/delete:
+    post:
+      description: Refused with 409 while any coupon of the reward is claimed by a
+        user, or a voucher feed delivers to it. force=true removes the claims too,
+        but only when the server runs with ALLOW_FORCE_DELETE=true (test environments);
+        otherwise 403.
+      parameters:
+      - description: Reward ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Also delete claims by users (test environments only)
+        in: query
+        name: force
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.DeleteResponse'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Delete a reward with its coupon batches, coupons and claims
       tags:
       - 'Admin: Catalogue'
   /admin/rewards/{id}/pause:
@@ -2845,8 +2848,8 @@ paths:
       summary: Create an admin user (super admin)
       tags:
       - 'Admin: Access'
-  /admin/users/{id}:
-    patch:
+  /admin/users/{id}/update:
+    post:
       consumes:
       - application/json
       description: Change role, active flag, name or password. The last active super
@@ -2931,8 +2934,8 @@ paths:
       summary: Register a QSR API link for vouchers
       tags:
       - 'Admin: Voucher feeds'
-  /admin/voucher-feeds/{id}:
-    delete:
+  /admin/voucher-feeds/{id}/delete:
+    post:
       parameters:
       - description: Feed ID
         in: path
@@ -3401,37 +3404,6 @@ paths:
       summary: My profile
       tags:
       - Profile
-    patch:
-      consumes:
-      - application/json
-      parameters:
-      - description: Profile
-        in: body
-        name: body
-        required: true
-        schema:
-          $ref: '#/definitions/dto.UpdateProfileRequest'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/dto.Envelope'
-            - properties:
-                data:
-                  $ref: '#/definitions/dto.UserResponse'
-              type: object
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/dto.Envelope'
-      security:
-      - BearerAuth: []
-      summary: Edit my name and email
-      tags:
-      - Profile
   /me/address:
     put:
       consumes:
@@ -3509,33 +3481,6 @@ paths:
       tags:
       - Profile
   /me/devices:
-    delete:
-      consumes:
-      - application/json
-      parameters:
-      - description: Push token
-        in: body
-        name: body
-        required: true
-        schema:
-          $ref: '#/definitions/dto.DeviceRequest'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/dto.Envelope'
-            - properties:
-                data:
-                  $ref: '#/definitions/dto.Message'
-              type: object
-      security:
-      - BearerAuth: []
-      summary: Remove a web push token
-      tags:
-      - Notifications
     post:
       consumes:
       - application/json
@@ -3563,6 +3508,34 @@ paths:
       security:
       - BearerAuth: []
       summary: Register a web push token
+      tags:
+      - Notifications
+  /me/devices/remove:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Push token
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.DeviceRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.Message'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Remove a web push token
       tags:
       - Notifications
   /me/onboarding:
@@ -3601,6 +3574,38 @@ paths:
       security:
       - BearerAuth: []
       summary: Complete the first-time profile
+      tags:
+      - Profile
+  /me/update:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Profile
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateProfileRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.UserResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Edit my name and email
       tags:
       - Profile
   /media:

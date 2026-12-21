@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"context"
+	"path"
 	"strings"
 	"time"
 
@@ -48,8 +49,12 @@ type Options struct {
 	CampaignStart  time.Time
 	CampaignEnd    time.Time
 	SwaggerEnabled bool
-	OpsAPIKey      string // protects /ops; empty leaves /ops off
-	ReleaseMode    bool   // quiet Gin: no route dump, no debug logging
+	InternalKey    string   // shared with the website; its calls get the internal rate allowance
+	AllowedHosts   []string // Host values the API answers to; empty turns the check off
+	RateLimit      middleware.RateLimitConfig
+	SessionActive  middleware.SessionCheck // lets a logout end an access token at once
+	OpsAPIKey      string                  // protects /ops; empty leaves /ops off
+	ReleaseMode    bool                    // quiet Gin: no route dump, no debug logging
 }
 
 type Handlers struct {
@@ -67,8 +72,13 @@ func NewRouter(svc Services, opts Options) (*gin.Engine, error) {
 		return nil, err
 	}
 	r.RemoveExtraSlash = true
-	r.Use(middleware.WithRequestID(), middleware.EdgeHeaders(opts.Edge), middleware.Recover(), middleware.AccessLog(), middleware.SecurityHeaders(), middleware.CORS(opts.CORSOrigins))
+	r.HandleMethodNotAllowed = true
+	r.Use(middleware.WithRequestID(), middleware.EdgeHeaders(opts.Edge), middleware.Recover(), middleware.AccessLog(), middleware.SecurityHeaders(),
+		middleware.HostAllowList(opts.AllowedHosts), middleware.RequireHTTPS(), middleware.CORS(opts.CORSOrigins),
+		middleware.InternalCaller(opts.InternalKey), middleware.BlanketRateLimit(opts.RateLimit),
+		middleware.BodyLimit(middleware.MaxJSONBody, multipartRoutes(opts.BasePath)...), middleware.RequireJSON(multipartRoutes(opts.BasePath)...))
 	r.NoRoute(func(c *gin.Context) { fail(c, notFoundErr()) })
+	r.NoMethod(middleware.MethodNotAllowed)
 
 	h := &Handlers{svc: svc, opts: opts}
 	r.GET("/healthz", h.healthz)
@@ -79,12 +89,18 @@ func NewRouter(svc Services, opts Options) (*gin.Engine, error) {
 
 	api := r.Group(opts.BasePath, middleware.RequireUUIDQuery("partner_id", "reward_id", "batch_id", "actor_id"))
 	h.registerPublic(api)
-	h.registerUser(api.Group("", middleware.RequireUser(opts.Tokens)))
+	h.registerUser(api.Group("", middleware.RequireUser(opts.Tokens, opts.SessionActive), middleware.BlanketRateLimitPerUser(opts.RateLimit, middleware.UserID)))
 	h.registerAdmin(api.Group("/admin"))
 	if opts.OpsAPIKey != "" {
 		h.registerOps(api.Group("/ops", middleware.RateLimit(30, time.Minute), middleware.RequireAPIKey(opts.OpsAPIKey)))
 	}
 	return r, nil
+}
+
+// multipartRoutes are the only routes that take a multipart upload instead of JSON; they set their own size limits.
+// Keep this in step with the routes registered below (router_test.go checks each one exists).
+func multipartRoutes(basePath string) []string {
+	return []string{path.Join(basePath, "/admin/uploads"), path.Join(basePath, "/admin/coupon-batches")}
 }
 
 func (h *Handlers) registerPublic(api *gin.RouterGroup) {
@@ -104,13 +120,13 @@ func (h *Handlers) registerPublic(api *gin.RouterGroup) {
 
 func (h *Handlers) registerUser(u *gin.RouterGroup) {
 	u.GET("/me", h.me)
-	u.PATCH("/me", h.updateProfile)
+	u.POST("/me/update", h.updateProfile)
 	u.POST("/me/onboarding", h.onboard)
 	u.PUT("/me/address", h.setAddress)
 	u.GET("/me/answers", h.profileAnswers)
 	u.PUT("/me/answers", h.saveProfileAnswers)
 	u.POST("/me/devices", h.registerDevice)
-	u.DELETE("/me/devices", h.removeDevice)
+	u.POST("/me/devices/remove", h.removeDevice)
 
 	// Per user first (a shared mobile-network IP must not lock people out), then per IP as a backstop. The daily rules
 	// (1 valid a day and 9 a month, 5 rejected, 24 hour block) live in the database; this only keeps a burst from reaching Mix Code.
@@ -133,11 +149,11 @@ func (h *Handlers) registerUser(u *gin.RouterGroup) {
 func (h *Handlers) registerAdmin(a *gin.RouterGroup) {
 	a.POST("/auth/login", middleware.RateLimit(10, time.Minute), h.adminLogin)
 
-	secured := a.Group("", middleware.RequireAdmin(h.opts.Tokens, h.lookupAdmin))
+	secured := a.Group("", middleware.RequireAdmin(h.opts.Tokens, h.lookupAdmin), middleware.BlanketRateLimitPerUser(h.opts.RateLimit, func(c *gin.Context) string { return middleware.Admin(c).ID }))
 	secured.GET("/me", h.adminMe)
 	secured.GET("/users", h.adminUsers)
 	secured.POST("/users", h.createAdmin)
-	secured.PATCH("/users/:id", h.updateAdmin)
+	secured.POST("/users/:id/update", h.updateAdmin)
 	secured.GET("/audit-logs", h.auditLogs)
 	secured.GET("/options", h.options)
 	secured.GET("/settings", h.getSettings)
@@ -146,13 +162,13 @@ func (h *Handlers) registerAdmin(a *gin.RouterGroup) {
 	secured.GET("/partners", h.adminPartners)
 	secured.POST("/partners", h.createPartner)
 	secured.PUT("/partners/:id", h.updatePartner)
-	secured.DELETE("/partners/:id", h.deletePartner)
+	secured.POST("/partners/:id/delete", h.deletePartner)
 	secured.POST("/uploads", middleware.RateLimit(60, time.Minute), h.uploadImage)
 	secured.GET("/rewards", h.adminRewards)
 	secured.POST("/rewards", h.createReward)
 	secured.GET("/rewards/:id", h.adminReward)
 	secured.PUT("/rewards/:id", h.updateReward)
-	secured.DELETE("/rewards/:id", h.deleteReward)
+	secured.POST("/rewards/:id/delete", h.deleteReward)
 	secured.POST("/rewards/:id/pause", h.pauseReward())
 	secured.POST("/rewards/:id/resume", h.resumeReward())
 
@@ -162,7 +178,7 @@ func (h *Handlers) registerAdmin(a *gin.RouterGroup) {
 	secured.GET("/coupon-batches/:id/errors.csv", h.batchErrors)
 	secured.POST("/coupon-batches/:id/publish", h.publishBatch)
 	secured.POST("/coupon-batches/:id/cancel", h.cancelBatch)
-	secured.DELETE("/coupon-batches/:id", h.deleteBatch)
+	secured.POST("/coupon-batches/:id/delete", h.deleteBatch)
 	secured.GET("/coupons", h.listCoupons)
 	secured.GET("/coupons/lookup", h.lookupCoupon)
 	secured.POST("/coupon-removals", h.removeCoupons)
@@ -170,7 +186,7 @@ func (h *Handlers) registerAdmin(a *gin.RouterGroup) {
 	secured.GET("/stock", h.stock)
 	secured.POST("/voucher-feeds", h.createFeed)
 	secured.GET("/voucher-feeds", h.listFeeds)
-	secured.DELETE("/voucher-feeds/:id", h.deleteFeed)
+	secured.POST("/voucher-feeds/:id/delete", h.deleteFeed)
 	secured.POST("/voucher-feeds/:id/sync", h.syncFeed)
 
 	secured.GET("/dashboard/kpis", h.kpis)

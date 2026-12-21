@@ -18,7 +18,7 @@ import (
 //	@Success		200		{object}	dto.Envelope{data=dto.DeleteResponse}
 //	@Failure		403		{object}	dto.Envelope
 //	@Failure		409		{object}	dto.Envelope
-//	@Router			/admin/rewards/{id} [delete]
+//	@Router			/admin/rewards/{id}/delete [post]
 func (h *Handlers) deleteReward(c *gin.Context) {
 	res, err := h.svc.Catalog.DeleteReward(c.Request.Context(), actor(c), c.Param("id"), c.Query("force") == "true")
 	if err != nil {
@@ -38,7 +38,7 @@ func (h *Handlers) deleteReward(c *gin.Context) {
 //	@Param			id	path		string	true	"Partner ID"
 //	@Success		200	{object}	dto.Envelope{data=dto.DeleteResponse}
 //	@Failure		409	{object}	dto.Envelope
-//	@Router			/admin/partners/{id} [delete]
+//	@Router			/admin/partners/{id}/delete [post]
 func (h *Handlers) deletePartner(c *gin.Context) {
 	res, err := h.svc.Catalog.DeletePartner(c.Request.Context(), actor(c), c.Param("id"))
 	if err != nil {
@@ -58,7 +58,7 @@ func (h *Handlers) deletePartner(c *gin.Context) {
 //	@Param			id	path		string	true	"Batch ID"
 //	@Success		200	{object}	dto.Envelope{data=dto.DeleteResponse}
 //	@Failure		409	{object}	dto.Envelope
-//	@Router			/admin/coupon-batches/{id} [delete]
+//	@Router			/admin/coupon-batches/{id}/delete [post]
 func (h *Handlers) deleteBatch(c *gin.Context) {
 	res, err := h.svc.Coupons.DeleteBatch(c.Request.Context(), actor(c), c.Param("id"))
 	if err != nil {

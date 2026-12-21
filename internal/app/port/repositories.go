@@ -38,12 +38,22 @@ type RefreshToken struct {
 	ID        string
 	UserID    string
 	TokenHash string
+	// FamilyID names one login. Every rotation of its refresh token keeps the family, and the access tokens carry it, so
+	// logging out (or in again elsewhere) ends the whole session at once.
+	FamilyID  string
 	ExpiresAt time.Time
 	RevokedAt *time.Time
 	CreatedAt time.Time
+	// LoginAt is when the login this token belongs to began. Every rotation carries it forward, so a login can be ended at a
+	// fixed time after it started however often it was refreshed. Zero on tokens issued before this was recorded.
+	LoginAt time.Time
 }
 
 type RefreshTokenRepository interface {
+	// FamilyActive reports whether the login still has an unrevoked, unexpired refresh token.
+	FamilyActive(ctx context.Context, familyID string, now time.Time) (bool, error)
+	// RevokeFamily ends every refresh token of one login.
+	RevokeFamily(ctx context.Context, familyID string, now time.Time) error
 	Create(ctx context.Context, t *RefreshToken) error
 	GetByHash(ctx context.Context, hash string) (*RefreshToken, error)
 	Revoke(ctx context.Context, id string, now time.Time) error

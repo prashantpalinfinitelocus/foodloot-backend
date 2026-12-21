@@ -10,7 +10,7 @@ import (
 )
 
 type AdminLoginRequest struct {
-	Email    string `json:"email" binding:"required,email" example:"ops@example.com"`
+	Email    string `json:"email" binding:"required,email" example:"ops@infinitelocus.com"`
 	Password string `json:"password" binding:"required"`
 }
 

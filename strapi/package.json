@@ -7,7 +7,8 @@
     "build": "strapi build",
     "develop": "strapi develop",
     "start": "strapi start",
-    "strapi": "strapi"
+    "strapi": "strapi",
+    "test": "node --test tests/*.test.js"
   },
   "dependencies": {
     "@strapi-community/strapi-provider-upload-google-cloud-storage": "5.1.0",

@@ -74,15 +74,17 @@ type refreshTokenModel struct {
 	ID        string    `gorm:"type:uuid;primaryKey"`
 	UserID    string    `gorm:"type:uuid;not null;index"`
 	TokenHash string    `gorm:"size:64;not null;uniqueIndex"`
+	FamilyID  string    `gorm:"type:uuid;index"`
 	ExpiresAt time.Time `gorm:"not null"`
 	RevokedAt *time.Time
-	CreatedAt time.Time `gorm:"not null"`
+	CreatedAt time.Time  `gorm:"not null"`
+	LoginAt   *time.Time // when the login began; null on rows from before it was recorded (the migration adds it nullable)
 }
 
 func (refreshTokenModel) TableName() string { return "refresh_tokens" }
 
 func (m refreshTokenModel) toPort() *port.RefreshToken {
-	return &port.RefreshToken{ID: m.ID, UserID: m.UserID, TokenHash: m.TokenHash, ExpiresAt: m.ExpiresAt, RevokedAt: m.RevokedAt, CreatedAt: m.CreatedAt}
+	return &port.RefreshToken{ID: m.ID, UserID: m.UserID, TokenHash: m.TokenHash, FamilyID: m.FamilyID, ExpiresAt: m.ExpiresAt, RevokedAt: m.RevokedAt, CreatedAt: m.CreatedAt, LoginAt: derefTime(m.LoginAt)}
 }
 
 type walletModel struct {
@@ -569,4 +571,12 @@ func feedFrom(f *domain.VoucherFeed) feedModel {
 		ID: f.ID, PartnerID: f.PartnerID, RewardID: nilIfEmpty(f.RewardID), Name: f.Name, URL: f.URL, AccessKeySealed: f.AccessKeySealed,
 		Active: f.Active, LastSyncedAt: f.LastSyncedAt, LastError: f.LastError, LastNew: f.LastNew, CreatedBy: nilIfEmpty(f.CreatedBy), CreatedAt: f.CreatedAt,
 	}
+}
+
+// derefTime is the zero time for a null column.
+func derefTime(t *time.Time) time.Time {
+	if t == nil {
+		return time.Time{}
+	}
+	return *t
 }

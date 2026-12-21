@@ -5,7 +5,7 @@ import (
 )
 
 // contentCacheControl lets the CDN and browsers reuse a response for a minute, matching the service cache.
-const contentCacheControl = "public, max-age=60"
+const contentCacheControl = "no-store, no-cache, must-revalidate, max-age=0" // the API service caches content itself; browsers and proxies must not keep a copy
 
 // Content godoc
 //

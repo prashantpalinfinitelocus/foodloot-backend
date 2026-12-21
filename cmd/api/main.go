@@ -93,7 +93,7 @@ func serve(ctx context.Context, cfg config.Config) error {
 
 	docs.SwaggerInfo.Host = cfg.SwaggerHost
 	docs.SwaggerInfo.BasePath = cfg.BasePath
-	router, err := application.Router(!cfg.IsProduction() || cfg.SwaggerHost != "")
+	router, err := application.Router(cfg.Env == "development" || cfg.SwaggerEnabled)
 	if err != nil {
 		return err
 	}

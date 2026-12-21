@@ -95,18 +95,6 @@ func Recover() gin.HandlerFunc {
 	}
 }
 
-func SecurityHeaders() gin.HandlerFunc {
-	return func(c *gin.Context) {
-		h := c.Writer.Header()
-		h.Set("X-Content-Type-Options", "nosniff")
-		h.Set("X-Frame-Options", "DENY")
-		h.Set("Referrer-Policy", "no-referrer")
-		h.Set("Cache-Control", "no-store")
-		h.Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
-		c.Next()
-	}
-}
-
 // CORS allows only the listed origins; credentials are not used, tokens travel in the Authorization header.
 func CORS(allowed []string) gin.HandlerFunc {
 	return func(c *gin.Context) {
@@ -116,7 +104,7 @@ func CORS(allowed []string) gin.HandlerFunc {
 			h.Set("Access-Control-Allow-Origin", origin)
 			h.Set("Vary", "Origin")
 			h.Set("Access-Control-Allow-Headers", "Authorization, Content-Type, Idempotency-Key, X-Request-ID")
-			h.Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
+			h.Set("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS")
 			h.Set("Access-Control-Expose-Headers", "X-Request-ID, Retry-After")
 			h.Set("Access-Control-Max-Age", "600")
 		}
@@ -140,11 +128,15 @@ func bearer(c *gin.Context) string {
 	return ""
 }
 
-// RequireUser admits only valid, unexpired user tokens.
-func RequireUser(tokens port.TokenIssuer) gin.HandlerFunc {
+// SessionCheck tells whether the login behind an access token (its sid claim) is still live.
+type SessionCheck func(ctx context.Context, sid string) bool
+
+// RequireUser admits only valid, unexpired user tokens whose login has not been ended by a logout, a newer login or
+// idle expiry. A nil check skips that last test (tests only).
+func RequireUser(tokens port.TokenIssuer, live SessionCheck) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		claims, err := tokens.Parse(bearer(c))
-		if err != nil || claims.Kind != port.TokenUser {
+		if err != nil || claims.Kind != port.TokenUser || (live != nil && !live(c.Request.Context(), claims.Sid)) {
 			unauthorized(c, "please log in again")
 			return
 		}

@@ -36,6 +36,9 @@ func (s *ProfileService) Update(ctx context.Context, userID, name, email string)
 
 func (s *ProfileService) SetAddress(ctx context.Context, userID string, a domain.Address) (*domain.User, error) {
 	return s.mutate(ctx, userID, func(u *domain.User) error {
+		if err := a.Validate(); err != nil {
+			return err
+		}
 		u.Address = a
 		return nil
 	})

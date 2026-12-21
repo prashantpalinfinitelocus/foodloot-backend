@@ -9,7 +9,9 @@ Built in Go with a hexagonal (ports and adapters) architecture, PostgreSQL throu
 | Source of truth | [PRD v6](https://zapgift.atlassian.net/wiki/spaces/CCFLRBP/pages/3717694026/23-11-26+TCCC+Food+Loot+PRD+v6) |
 | API reference | [docs/api-reference.md](docs/api-reference.md), Swagger at `/backend/api/v1/swagger/index.html` |
 | Postman | [docs/postman/food-loot.postman_collection.json](docs/postman/food-loot.postman_collection.json) |
+| Tech doc | [docs/tech-doc.html](docs/tech-doc.html), architecture diagram, tables, full API collection (open in a browser) |
 | Architecture | [docs/architecture.md](docs/architecture.md) |
+| Deployment | [docs/deployment.md](docs/deployment.md) |
 
 ## Quick start
 

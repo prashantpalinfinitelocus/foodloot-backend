@@ -276,17 +276,25 @@ func (e *env) stock(r domain.Reward, prefix string, n int) {
 }
 
 // router builds the real HTTP router on top of the same services the use-case tests use.
-func (e *env) router() http.Handler {
+func (e *env) router() http.Handler { return e.routerWith(nil) }
+
+// routerWith builds the router with the options the tests change on top of the defaults.
+func (e *env) routerWith(tweak func(*httpapi.Options)) http.Handler {
 	e.t.Helper()
+	opts := httpapi.Options{
+		BasePath: "/backend/api/v1", CORSOrigins: []string{"https://foodloot.example"}, Tokens: e.tokens,
+		Ready:         func(context.Context) error { return nil },
+		CampaignStart: time.Date(2027, 1, 1, 0, 0, 0, 0, domain.IST), CampaignEnd: time.Date(2027, 12, 31, 23, 59, 59, 0, domain.IST),
+		SessionActive: e.auth.SessionActive,
+	}
+	if tweak != nil {
+		tweak(&opts)
+	}
 	r, err := httpapi.NewRouter(httpapi.Services{
 		Auth: e.auth, Profile: e.profile, Code: e.code, Wallet: e.wallet, Rewards: e.rewards, Claims: e.claims, Notify: e.notify,
 		Metrics: e.metrics, Settings: e.settings, AdminAuth: e.adminAuth, Catalog: e.catalog, Coupons: e.coupons, Feeds: e.feeds, Dashboard: e.dash,
 		Fraud: e.fraud, Audit: e.audit, Uploads: e.uploads, Content: app.NewContentService(stubContent{}, e.clock, time.Minute),
-	}, httpapi.Options{
-		BasePath: "/backend/api/v1", CORSOrigins: []string{"https://foodloot.example"}, Tokens: e.tokens,
-		Ready:         func(context.Context) error { return nil },
-		CampaignStart: time.Date(2027, 1, 1, 0, 0, 0, 0, domain.IST), CampaignEnd: time.Date(2027, 12, 31, 23, 59, 59, 0, domain.IST),
-	})
+	}, opts)
 	require.NoError(e.t, err)
 	return r
 }

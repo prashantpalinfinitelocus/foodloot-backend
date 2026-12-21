@@ -60,11 +60,12 @@ type Claims struct {
 	Subject   string
 	Kind      TokenKind
 	Role      domain.Role
+	Sid       string // the login (refresh-token family) a user access token belongs to
 	ExpiresAt time.Time
 }
 
 type TokenIssuer interface {
-	Issue(subject string, kind TokenKind, role domain.Role, ttl time.Duration) (token string, err error)
+	Issue(subject string, kind TokenKind, role domain.Role, ttl time.Duration, sid ...string) (token string, err error)
 	Parse(token string) (Claims, error)
 }
 

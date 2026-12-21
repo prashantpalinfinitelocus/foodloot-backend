@@ -63,7 +63,7 @@ func (h *Handlers) listFeeds(c *gin.Context) {
 //	@Produce	json
 //	@Param		id	path		string	true	"Feed ID"
 //	@Success	200	{object}	dto.Envelope
-//	@Router		/admin/voucher-feeds/{id} [delete]
+//	@Router		/admin/voucher-feeds/{id}/delete [post]
 func (h *Handlers) deleteFeed(c *gin.Context) {
 	if err := h.svc.Feeds.Delete(c.Request.Context(), actor(c), c.Param("id")); err != nil {
 		fail(c, err)

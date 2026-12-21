@@ -85,6 +85,9 @@ var tableReaders = map[string]TableReader{
 // first, then by common header names; a file with no recognisable header is read as code then expiry. Rows are not
 // judged here, only read: ValidateCouponRows does the checks.
 func ParseCouponFile(name string, data []byte, layout map[string]string) ([]CouponRow, error) {
+	if err := domain.ValidateUploadName(name); err != nil {
+		return nil, err
+	}
 	ext := strings.ToLower(filepath.Ext(name))
 	reader, ok := tableReaders[ext]
 	if !ok {
@@ -92,6 +95,10 @@ func ParseCouponFile(name string, data []byte, layout map[string]string) ([]Coup
 			return nil, domain.Validation(domain.CodeInvalidInput, "old .xls files are not supported: save the sheet as .xlsx or CSV")
 		}
 		return nil, domain.Validation(domain.CodeInvalidInput, "upload a .csv, .xlsx or .json file")
+	}
+	// The content has to match the extension: an .xlsx is a zip, a .csv or .json is text with no binary bytes.
+	if ext == ".xlsx" && !bytes.HasPrefix(data, []byte("PK\x03\x04")) || ext != ".xlsx" && bytes.IndexByte(data, 0) >= 0 {
+		return nil, domain.Validation(domain.CodeInvalidInput, "the file content does not match its type")
 	}
 	table, err := reader.Read(data)
 	if err != nil {

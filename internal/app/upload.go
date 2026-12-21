@@ -44,6 +44,9 @@ func (s *UploadService) UploadImage(ctx context.Context, a Actor, fileName strin
 	if s.store == nil {
 		return nil, domain.Unavailable("image upload not configured")
 	}
+	if err := domain.ValidateUploadName(fileName); err != nil {
+		return nil, err
+	}
 	kind, err := domain.SniffImage(data)
 	if err != nil {
 		return nil, err

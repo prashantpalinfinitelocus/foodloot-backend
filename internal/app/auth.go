@@ -21,9 +21,12 @@ type Counter interface {
 }
 
 type AuthConfig struct {
-	OTPPepper  string
-	AccessTTL  time.Duration
-	RefreshTTL time.Duration
+	OTPPepper string
+	AccessTTL time.Duration
+	// RefreshTTL is the longest a login lasts, however often it is refreshed. RefreshIdleTTL is how long a refresh token
+	// survives unused (0 = no separate idle window).
+	RefreshTTL     time.Duration
+	RefreshIdleTTL time.Duration
 }
 
 type AuthService struct {
@@ -155,7 +158,9 @@ func (s *AuthService) VerifyOTP(ctx context.Context, rawMobile, code string) (*S
 		return nil, err
 	}
 	s.counter.Count(ctx, domain.MetricOTPVerified)
-	return s.issueSession(ctx, repos, user, now)
+	// A new login ends the user's earlier sessions. The shared QA numbers are exempt, since several testers use them at once.
+	_, isBypass := s.bypass.Code(mobile)
+	return s.issueSession(ctx, repos, user, now, now, "", !isBypass)
 }
 
 // checkNotBlocked refuses while the number is locked out after burning all its attempts on wrong codes.
@@ -200,11 +205,21 @@ func (s *AuthService) Refresh(ctx context.Context, rawRefresh string) (*Session,
 		return nil, err
 	}
 	if stored.RevokedAt != nil {
-		_ = repos.RefreshTokens.RevokeAllForUser(ctx, stored.UserID, now)
+		// A revoked token coming back is a replay (or a device that was logged out): end that login only. Revoking every
+		// login of the user would let an old device's retry kill the session the user just started elsewhere.
+		if stored.FamilyID != "" {
+			_ = repos.RefreshTokens.RevokeFamily(ctx, stored.FamilyID, now)
+		} else {
+			_ = repos.RefreshTokens.RevokeAllForUser(ctx, stored.UserID, now)
+		}
 		return nil, invalid
 	}
 	if now.After(stored.ExpiresAt) {
 		return nil, invalid
+	}
+	loginAt := stored.LoginAt
+	if loginAt.IsZero() { // a token issued before logins were timed: its own start is the best answer
+		loginAt = stored.CreatedAt
 	}
 	user, err := repos.Users.GetByID(ctx, stored.UserID)
 	if err != nil {
@@ -216,7 +231,11 @@ func (s *AuthService) Refresh(ctx context.Context, rawRefresh string) (*Session,
 	if err := repos.RefreshTokens.Revoke(ctx, stored.ID, now); err != nil {
 		return nil, err
 	}
-	return s.issueSession(ctx, repos, user, now)
+	family := stored.FamilyID
+	if family == "" { // a token issued before sessions had families
+		family = stored.ID
+	}
+	return s.issueSession(ctx, repos, user, now, loginAt, family, false)
 }
 
 // Logout revokes the presented refresh token; an unknown token is already logged out.
@@ -229,11 +248,33 @@ func (s *AuthService) Logout(ctx context.Context, rawRefresh string) error {
 		}
 		return err
 	}
+	if stored.FamilyID != "" {
+		return repos.RefreshTokens.RevokeFamily(ctx, stored.FamilyID, s.clock.Now())
+	}
 	return repos.RefreshTokens.Revoke(ctx, stored.ID, s.clock.Now())
 }
 
-func (s *AuthService) issueSession(ctx context.Context, repos port.Repositories, user *domain.User, now time.Time) (*Session, error) {
-	access, err := s.tokens.Issue(user.ID, port.TokenUser, "", s.cfg.AccessTTL)
+// SessionActive tells the API whether the login behind an access token is still live, so a logout takes effect at once.
+func (s *AuthService) SessionActive(ctx context.Context, sid string) bool {
+	if sid == "" {
+		return false
+	}
+	ok, err := s.store.Repos().RefreshTokens.FamilyActive(ctx, sid, s.clock.Now())
+	return err == nil && ok
+}
+
+// issueSession starts a login (family "") or continues one after a refresh; loginAt is when the login began. exclusive ends
+// the user's other logins first.
+func (s *AuthService) issueSession(ctx context.Context, repos port.Repositories, user *domain.User, now, loginAt time.Time, family string, exclusive bool) (*Session, error) {
+	if family == "" {
+		family = s.ids.NewID()
+		if exclusive {
+			if err := repos.RefreshTokens.RevokeAllForUser(ctx, user.ID, now); err != nil {
+				return nil, err
+			}
+		}
+	}
+	access, err := s.tokens.Issue(user.ID, port.TokenUser, "", s.cfg.AccessTTL, family)
 	if err != nil {
 		return nil, domain.Internal("could not sign access token", err)
 	}
@@ -241,9 +282,12 @@ func (s *AuthService) issueSession(ctx context.Context, repos port.Repositories,
 	if err != nil {
 		return nil, domain.Internal("could not create refresh token", err)
 	}
-	refreshExp := now.Add(s.cfg.RefreshTTL)
+	refreshExp, ok := sessionLifetime{Idle: s.cfg.RefreshIdleTTL, Absolute: s.cfg.RefreshTTL}.refreshExpiry(now, loginAt)
+	if !ok {
+		return nil, domain.Unauthorized(domain.CodeTokenInvalid, "session expired, please log in again")
+	}
 	err = repos.RefreshTokens.Create(ctx, &port.RefreshToken{
-		ID: s.ids.NewID(), UserID: user.ID, TokenHash: s.secrets.Hash(refresh), ExpiresAt: refreshExp, CreatedAt: now,
+		ID: s.ids.NewID(), UserID: user.ID, TokenHash: s.secrets.Hash(refresh), FamilyID: family, ExpiresAt: refreshExp, CreatedAt: now, LoginAt: loginAt,
 	})
 	if err != nil {
 		return nil, err

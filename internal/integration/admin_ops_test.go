@@ -231,7 +231,7 @@ func TestDeleteRewardCascadesAndPartnerNeedsNoRewards(t *testing.T) {
 	// a staged, never-published batch of the same reward goes too
 	require.Equal(t, 201, postFile(admin, "/admin/coupon-batches", "file", "more.csv", []byte("code,expiry\nPIZZAMORE001,2027-08-30\n"), map[string]string{"reward_id": rid}).Status)
 
-	r := admin.do("DELETE", "/admin/partners/"+pid, nil)
+	r := admin.do("POST", "/admin/partners/"+pid+"/delete", nil)
 	assert.Equal(t, 409, r.Status, "a partner with rewards is kept")
 	assert.Contains(t, string(r.Body), "reward")
 
@@ -239,12 +239,12 @@ func TestDeleteRewardCascadesAndPartnerNeedsNoRewards(t *testing.T) {
 		Deleted bool  `json:"deleted"`
 		Coupons int64 `json:"coupons_deleted"`
 		Batches int64 `json:"batches_deleted"`
-	}](t, admin.do("DELETE", "/admin/rewards/"+rid, nil))
+	}](t, admin.do("POST", "/admin/rewards/"+rid+"/delete", nil))
 	assert.True(t, del.Deleted)
 	assert.EqualValues(t, 4, del.Coupons)
 	assert.EqualValues(t, 2, del.Batches)
 	assert.Equal(t, 404, admin.do("GET", "/admin/rewards/"+rid, nil).Status)
-	assert.Equal(t, 404, admin.do("DELETE", "/admin/rewards/"+rid, nil).Status)
+	assert.Equal(t, 404, admin.do("POST", "/admin/rewards/"+rid+"/delete", nil).Status)
 
 	var n int64
 	require.NoError(t, e.db.Table("coupons").Where("reward_id = ?", rid).Count(&n).Error)
@@ -256,9 +256,9 @@ func TestDeleteRewardCascadesAndPartnerNeedsNoRewards(t *testing.T) {
 	stock := data[[]map[string]any](t, admin.do("GET", "/admin/stock", nil))
 	assert.Empty(t, stock)
 
-	pd := data[map[string]any](t, admin.do("DELETE", "/admin/partners/"+pid, nil))
+	pd := data[map[string]any](t, admin.do("POST", "/admin/partners/"+pid+"/delete", nil))
 	assert.Equal(t, true, pd["deleted"])
-	assert.Equal(t, 404, admin.do("DELETE", "/admin/partners/"+pid, nil).Status)
+	assert.Equal(t, 404, admin.do("POST", "/admin/partners/"+pid+"/delete", nil).Status)
 
 	audit := data[struct {
 		Items []map[string]any `json:"items"`
@@ -279,19 +279,19 @@ func TestDeleteRewardRefusedWhileClaimedUnlessForceAllowed(t *testing.T) {
 	e.fund(userIDFromToken(t, e, user.token), 500)
 	require.Equal(t, 200, user.do("POST", "/rewards/"+rid+"/claim", nil, "Idempotency-Key", "c1").Status)
 
-	r := admin.do("DELETE", "/admin/rewards/"+rid, nil)
+	r := admin.do("POST", "/admin/rewards/"+rid+"/delete", nil)
 	assert.Equal(t, 409, r.Status)
 	assert.Contains(t, string(r.Body), "already claimed")
-	r = admin.do("DELETE", "/admin/rewards/"+rid+"?force=true", nil)
+	r = admin.do("POST", "/admin/rewards/"+rid+"/delete?force=true", nil)
 	assert.Equal(t, 403, r.Status, "force is off unless ALLOW_FORCE_DELETE is set")
 	assert.Equal(t, 200, admin.do("GET", "/admin/rewards/"+rid, nil).Status, "nothing was deleted")
 
 	e.catalog = app.NewCatalogAdminService(e.store, e.clock, security.UUIDGenerator{}, e.audit, app.WithForceDelete(true))
 	admin = e.adminClient2()
-	r = admin.do("DELETE", "/admin/rewards/"+rid, nil)
+	r = admin.do("POST", "/admin/rewards/"+rid+"/delete", nil)
 	assert.Equal(t, 409, r.Status, "force must still be asked for")
 	assert.Contains(t, string(r.Body), "force=true")
-	del := data[map[string]any](t, admin.do("DELETE", "/admin/rewards/"+rid+"?force=true", nil))
+	del := data[map[string]any](t, admin.do("POST", "/admin/rewards/"+rid+"/delete?force=true", nil))
 	assert.EqualValues(t, 2, del["coupons_deleted"])
 	assert.EqualValues(t, 1, del["claims_deleted"])
 
@@ -308,7 +308,7 @@ func (e *env) adminClient2() *client {
 	c := &client{t: e.t, handler: e.router()}
 	login := data[struct {
 		AccessToken string `json:"access_token"`
-	}](e.t, c.do("POST", "/admin/auth/login", map[string]string{"email": "boss@example.com", "password": "correct-horse-battery"}))
+	}](e.t, c.do("POST", "/admin/auth/login", map[string]string{"email": "boss@example.com", "password": "correct-horse-battery-9!"}))
 	return c.as(login.AccessToken)
 }
 
@@ -319,17 +319,17 @@ func TestDeleteBatchOnlyBeforePublish(t *testing.T) {
 	live := data[struct {
 		Items []map[string]any `json:"items"`
 	}](t, admin.do("GET", "/admin/coupon-batches?reward_id="+rid, nil)).Items[0]["id"].(string)
-	r := admin.do("DELETE", "/admin/coupon-batches/"+live, nil)
+	r := admin.do("POST", "/admin/coupon-batches/"+live+"/delete", nil)
 	assert.Equal(t, 409, r.Status, "a published batch stays")
 
 	staged := data[map[string]any](t, postFile(admin, "/admin/coupon-batches", "file", "s.csv", []byte("code,expiry\nSUBSTAGED001,2027-08-30\nSUBSTAGED002,2027-08-30\n"), map[string]string{"reward_id": rid}))["id"].(string)
-	del := data[map[string]any](t, admin.do("DELETE", "/admin/coupon-batches/"+staged, nil))
+	del := data[map[string]any](t, admin.do("POST", "/admin/coupon-batches/"+staged+"/delete", nil))
 	assert.EqualValues(t, 2, del["coupons_deleted"])
 	assert.Equal(t, 404, admin.do("GET", "/admin/coupon-batches/"+staged, nil).Status)
 
 	cancelled := data[map[string]any](t, postFile(admin, "/admin/coupon-batches", "file", "c.csv", []byte("code,expiry\nSUBCANCEL001,2027-08-30\n"), map[string]string{"reward_id": rid}))["id"].(string)
 	require.Equal(t, 200, admin.do("POST", "/admin/coupon-batches/"+cancelled+"/cancel", nil).Status)
-	assert.Equal(t, 200, admin.do("DELETE", "/admin/coupon-batches/"+cancelled, nil).Status)
+	assert.Equal(t, 200, admin.do("POST", "/admin/coupon-batches/"+cancelled+"/delete", nil).Status)
 
 	var n int64
 	require.NoError(t, e.db.Table("coupons").Where("reward_id = ? AND status = 'available'", rid).Count(&n).Error)

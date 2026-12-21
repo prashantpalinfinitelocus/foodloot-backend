@@ -126,7 +126,7 @@ func TestFeedAPIKeyIsNeverReturnedAndURLIsRedacted(t *testing.T) {
 	assert.NotEmpty(t, synced["last_synced_at"])
 
 	assert.Equal(t, 400, admin.do("POST", "/admin/voucher-feeds", map[string]any{"partner_id": c.partner.ID, "url": "http://insecure.example/x", "access_key": "k"}).Status, "https only")
-	assert.Equal(t, 200, admin.do("DELETE", "/admin/voucher-feeds/"+created["id"].(string), nil).Status)
-	assert.Equal(t, 404, admin.do("DELETE", "/admin/voucher-feeds/"+created["id"].(string), nil).Status)
+	assert.Equal(t, 200, admin.do("POST", "/admin/voucher-feeds/"+created["id"].(string)+"/delete", nil).Status)
+	assert.Equal(t, 404, admin.do("POST", "/admin/voucher-feeds/"+created["id"].(string)+"/delete", nil).Status)
 	assert.Len(t, data[[]map[string]any](t, admin.do("GET", "/admin/voucher-feeds", nil)), 0)
 }

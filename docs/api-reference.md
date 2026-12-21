@@ -36,7 +36,7 @@ Total: 75 endpoints.
 | GET | `/backend/api/v1/admin/me` | Bearer | Who am I (admin) |
 | GET | `/backend/api/v1/admin/users` | Bearer | List admin users (super admin) |
 | POST | `/backend/api/v1/admin/users` | Bearer | Create an admin user (super admin) |
-| PATCH | `/backend/api/v1/admin/users/{id}` | Bearer | Update an admin user (super admin) |
+| POST | `/backend/api/v1/admin/users/{id}/update` | Bearer | Update an admin user (super admin) |
 
 ### GET `/admin/audit-logs`
 
@@ -67,7 +67,7 @@ Request body (`dto.AdminLoginRequest`):
 
 ```json
 {
-  "email": "ops@example.com",
+  "email": "ops@infinitelocus.com",
   "password": "string"
 }
 ```
@@ -120,7 +120,7 @@ Request body (`dto.CreateAdminRequest`):
 | 201 | Created |
 | 409 | Conflict |
 
-### PATCH `/admin/users/{id}`
+### POST `/admin/users/{id}/update`
 
 **Update an admin user (super admin)**
 
@@ -159,8 +159,8 @@ Request body (`dto.UpdateAdminRequest`):
 | GET | `/backend/api/v1/admin/coupon-batches` | Bearer | List coupon batches |
 | POST | `/backend/api/v1/admin/coupon-batches` | Bearer | Upload a voucher file (stages it; nothing goes live yet) |
 | GET | `/backend/api/v1/admin/coupon-batches/{id}` | Bearer | One coupon batch with its row errors |
-| DELETE | `/backend/api/v1/admin/coupon-batches/{id}` | Bearer | Delete a staged or cancelled coupon batch |
 | POST | `/backend/api/v1/admin/coupon-batches/{id}/cancel` | Bearer | Cancel a staged batch |
+| POST | `/backend/api/v1/admin/coupon-batches/{id}/delete` | Bearer | Delete a staged or cancelled coupon batch |
 | GET | `/backend/api/v1/admin/coupon-batches/{id}/errors.csv` | Bearer | Download a batch's rejected rows as CSV |
 | POST | `/backend/api/v1/admin/coupon-batches/{id}/publish` | Bearer | Publish a staged batch |
 | POST | `/backend/api/v1/admin/coupon-removals` | Bearer | Remove unclaimed coupons |
@@ -217,7 +217,19 @@ Optional layout is a JSON object such as {"code":"Voucher No","expiry":"Valid Ti
 |---|---|
 | 200 | OK |
 
-### DELETE `/admin/coupon-batches/{id}`
+### POST `/admin/coupon-batches/{id}/cancel`
+
+**Cancel a staged batch**
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string | yes | Batch ID |
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+
+### POST `/admin/coupon-batches/{id}/delete`
 
 **Delete a staged or cancelled coupon batch**
 
@@ -231,18 +243,6 @@ Optional layout is a JSON object such as {"code":"Voucher No","expiry":"Valid Ti
 |---|---|
 | 200 | OK |
 | 409 | Conflict |
-
-### POST `/admin/coupon-batches/{id}/cancel`
-
-**Cancel a staged batch**
-
-| Parameter | In | Type | Required | Description |
-|---|---|---|---|---|
-| `id` | path | string | yes | Batch ID |
-
-| Status | Meaning |
-|---|---|
-| 200 | OK |
 
 ### GET `/admin/coupon-batches/{id}/errors.csv`
 
@@ -504,12 +504,12 @@ Notifications newest first, each with its delivery attempts (channel, outcome, d
 | GET | `/backend/api/v1/admin/partners` | Bearer | List partners |
 | POST | `/backend/api/v1/admin/partners` | Bearer | Add a partner (QSR) |
 | PUT | `/backend/api/v1/admin/partners/{id}` | Bearer | Edit a partner, including whether users see "Only X left" |
-| DELETE | `/backend/api/v1/admin/partners/{id}` | Bearer | Delete a partner that has no rewards |
+| POST | `/backend/api/v1/admin/partners/{id}/delete` | Bearer | Delete a partner that has no rewards |
 | GET | `/backend/api/v1/admin/rewards` | Bearer | List rewards |
 | POST | `/backend/api/v1/admin/rewards` | Bearer | Add a reward |
 | GET | `/backend/api/v1/admin/rewards/{id}` | Bearer | One reward |
 | PUT | `/backend/api/v1/admin/rewards/{id}` | Bearer | Edit a reward (coin cost, limits, terms, dates) |
-| DELETE | `/backend/api/v1/admin/rewards/{id}` | Bearer | Delete a reward with its coupon batches, coupons and claims |
+| POST | `/backend/api/v1/admin/rewards/{id}/delete` | Bearer | Delete a reward with its coupon batches, coupons and claims |
 | POST | `/backend/api/v1/admin/rewards/{id}/pause` | Bearer | Pause a reward (users see it as unavailable) |
 | POST | `/backend/api/v1/admin/rewards/{id}/resume` | Bearer | Resume a paused reward |
 | POST | `/backend/api/v1/admin/uploads` | Bearer | Upload an image for a partner logo or reward card |
@@ -604,7 +604,7 @@ Request body (`dto.PartnerRequest`):
 |---|---|
 | 200 | OK |
 
-### DELETE `/admin/partners/{id}`
+### POST `/admin/partners/{id}/delete`
 
 **Delete a partner that has no rewards**
 
@@ -762,7 +762,7 @@ Request body (`dto.RewardRequest`):
 |---|---|
 | 200 | OK |
 
-### DELETE `/admin/rewards/{id}`
+### POST `/admin/rewards/{id}/delete`
 
 **Delete a reward with its coupon batches, coupons and claims**
 
@@ -871,7 +871,7 @@ Request body (`dto.SettingsRequest`):
 |---|---|---|---|
 | GET | `/backend/api/v1/admin/voucher-feeds` | Bearer | QSR API links with when each last synced |
 | POST | `/backend/api/v1/admin/voucher-feeds` | Bearer | Register a QSR API link for vouchers |
-| DELETE | `/backend/api/v1/admin/voucher-feeds/{id}` | Bearer | Remove a QSR API link (vouchers it already delivered stay live) |
+| POST | `/backend/api/v1/admin/voucher-feeds/{id}/delete` | Bearer | Remove a QSR API link (vouchers it already delivered stay live) |
 | POST | `/backend/api/v1/admin/voucher-feeds/{id}/sync` | Bearer | Check a QSR API link now instead of waiting for the hourly job |
 
 ### GET `/admin/voucher-feeds`
@@ -913,7 +913,7 @@ Request body (`dto.FeedRequest`):
 |---|---|
 | 201 | Created |
 
-### DELETE `/admin/voucher-feeds/{id}`
+### POST `/admin/voucher-feeds/{id}/delete`
 
 **Remove a QSR API link (vouchers it already delivered stay live)**
 
@@ -1330,11 +1330,11 @@ Request body (`dto.LootClaimRequest`):
 | Method | Path | Auth | Summary |
 |---|---|---|---|
 | GET | `/backend/api/v1/me` | Bearer | My profile |
-| PATCH | `/backend/api/v1/me` | Bearer | Edit my name and email |
 | PUT | `/backend/api/v1/me/address` | Bearer | Save my delivery address (for physical vouchers) |
 | GET | `/backend/api/v1/me/answers` | Bearer | The user's answers to the profile taste questions |
 | PUT | `/backend/api/v1/me/answers` | Bearer | Save answers to the profile taste questions |
 | POST | `/backend/api/v1/me/onboarding` | Bearer | Complete the first-time profile |
+| POST | `/backend/api/v1/me/update` | Bearer | Edit my name and email |
 
 ### GET `/me`
 
@@ -1344,29 +1344,6 @@ Request body (`dto.LootClaimRequest`):
 |---|---|
 | 200 | OK |
 | 401 | Unauthorized |
-
-### PATCH `/me`
-
-**Edit my name and email**
-
-Request body (`dto.UpdateProfileRequest`):
-
-| Field | Type | Required | Notes |
-|---|---|---|---|
-| `email` | string |  |  |
-| `name` | string | yes |  |
-
-```json
-{
-  "email": "asha@example.com",
-  "name": "Asha Rao"
-}
-```
-
-| Status | Meaning |
-|---|---|
-| 200 | OK |
-| 400 | Bad Request |
 
 ### PUT `/me/address`
 
@@ -1462,12 +1439,35 @@ Request body (`dto.OnboardingRequest`):
 | 400 | Bad Request |
 | 409 | Conflict |
 
+### POST `/me/update`
+
+**Edit my name and email**
+
+Request body (`dto.UpdateProfileRequest`):
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `email` | string |  |  |
+| `name` | string | yes |  |
+
+```json
+{
+  "email": "asha@example.com",
+  "name": "Asha Rao"
+}
+```
+
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 400 | Bad Request |
+
 ## Notifications
 
 | Method | Path | Auth | Summary |
 |---|---|---|---|
 | POST | `/backend/api/v1/me/devices` | Bearer | Register a web push token |
-| DELETE | `/backend/api/v1/me/devices` | Bearer | Remove a web push token |
+| POST | `/backend/api/v1/me/devices/remove` | Bearer | Remove a web push token |
 
 ### POST `/me/devices`
 
@@ -1493,7 +1493,7 @@ Request body (`dto.DeviceRequest`):
 |---|---|
 | 200 | OK |
 
-### DELETE `/me/devices`
+### POST `/me/devices/remove`
 
 **Remove a web push token**
 

@@ -2,8 +2,10 @@
 package httpapi
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"math"
 	"net/http"
@@ -11,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/gin-gonic/gin"
+	"github.com/gin-gonic/gin/binding"
 	"github.com/go-playground/validator/v10"
 
 	"github.com/Infinite-Locus-Product/food-loot-be/internal/adapter/httpapi/dto"
@@ -64,14 +67,34 @@ func fail(c *gin.Context, err error) {
 	c.AbortWithStatusJSON(statusFor(de.Kind), dto.Envelope{Error: body})
 }
 
-// bind decodes and validates a JSON body, answering 400 itself on failure.
+// bind decodes and validates a JSON body, answering 400 itself on failure (413 when the body is over the size limit).
+// It is strict on purpose: a field the request type does not have, or anything after the JSON value, is an error rather
+// than silently ignored, so a client typo or a probe with extra fields does not look like a success.
 func bind(c *gin.Context, req any) bool {
-	if err := c.ShouldBindJSON(req); err != nil {
+	dec := json.NewDecoder(c.Request.Body)
+	dec.DisallowUnknownFields()
+	err := dec.Decode(req)
+	if err == nil && dec.Decode(&json.RawMessage{}) != io.EOF {
+		err = errTrailingData // a second value, or junk such as a stray "}" after the first
+	}
+	if err == nil {
+		err = binding.Validator.ValidateStruct(req)
+	}
+	if err != nil {
+		var tooBig *http.MaxBytesError
+		if errors.As(err, &tooBig) {
+			middleware.AbortPayloadTooLarge(c)
+			return false
+		}
 		fail(c, domain.Validation(domain.CodeInvalidInput, describeBindError(err)))
 		return false
 	}
 	return true
 }
+
+var errTrailingData = errors.New("unexpected data after the JSON body")
+
+const unknownFieldPrefix = "json: unknown field"
 
 func describeBindError(err error) string {
 	var verrs validator.ValidationErrors
@@ -81,6 +104,9 @@ func describeBindError(err error) string {
 			parts = append(parts, fmt.Sprintf("%s is invalid (%s)", strings.ToLower(fe.Field()), fe.Tag()))
 		}
 		return strings.Join(parts, "; ")
+	}
+	if errors.Is(err, errTrailingData) || strings.HasPrefix(err.Error(), unknownFieldPrefix) {
+		return "the request body has a field that is not accepted"
 	}
 	return "the request body is not valid JSON"
 }

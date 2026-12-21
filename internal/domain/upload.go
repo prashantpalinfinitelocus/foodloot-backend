@@ -94,3 +94,34 @@ func ValidateImageURL(field, raw string) error {
 	}
 	return nil
 }
+
+// blockedInnerExtensions are executable or script types. A file name carrying one before its last extension
+// (shell.php.jpg) is refused even though the server never uses the name to store or serve the file.
+var blockedInnerExtensions = map[string]bool{
+	"php": true, "php3": true, "php4": true, "php5": true, "php7": true, "phtml": true, "phar": true, "asp": true, "aspx": true, "ashx": true,
+	"jsp": true, "jspx": true, "cgi": true, "pl": true, "py": true, "rb": true, "sh": true, "bash": true, "exe": true, "dll": true, "bat": true,
+	"cmd": true, "com": true, "msi": true, "jar": true, "js": true, "mjs": true, "html": true, "htm": true, "shtml": true, "xhtml": true, "svgz": true,
+}
+
+// ValidateUploadName refuses double extensions with a dangerous part, control characters, path separators and absurd lengths.
+func ValidateUploadName(name string) error {
+	name = strings.TrimSpace(name)
+	if name == "" || len(name) > 200 {
+		return Validation(CodeInvalidInput, "the file name is missing or too long")
+	}
+	for _, r := range name {
+		if r < 0x20 || r == 0x7f || r == '/' || r == '\\' || r == 0 {
+			return Validation(CodeInvalidInput, "the file name has a character that is not allowed")
+		}
+	}
+	parts := strings.Split(strings.ToLower(name), ".")
+	for _, inner := range parts[1:max(1, len(parts)-1)] {
+		if blockedInnerExtensions[inner] {
+			return Validation(CodeInvalidInput, "files with a double extension are not accepted")
+		}
+	}
+	if len(parts) > 1 && blockedInnerExtensions[parts[len(parts)-1]] {
+		return Validation(CodeInvalidInput, "this file type is not accepted")
+	}
+	return nil
+}

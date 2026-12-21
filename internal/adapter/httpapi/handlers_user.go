@@ -67,7 +67,7 @@ func (h *Handlers) onboard(c *gin.Context) {
 //	@Param		body	body		dto.UpdateProfileRequest	true	"Profile"
 //	@Success	200		{object}	dto.Envelope{data=dto.UserResponse}
 //	@Failure	400		{object}	dto.Envelope
-//	@Router		/me [patch]
+//	@Router		/me/update [post]
 func (h *Handlers) updateProfile(c *gin.Context) {
 	var req dto.UpdateProfileRequest
 	if !bind(c, &req) {
@@ -177,7 +177,7 @@ func (h *Handlers) registerDevice(c *gin.Context) {
 //	@Produce	json
 //	@Param		body	body		dto.DeviceRequest	true	"Push token"
 //	@Success	200		{object}	dto.Envelope{data=dto.Message}
-//	@Router		/me/devices [delete]
+//	@Router		/me/devices/remove [post]
 func (h *Handlers) removeDevice(c *gin.Context) {
 	var req dto.DeviceRequest
 	if !bind(c, &req) {
