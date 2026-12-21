@@ -37,7 +37,7 @@ jobs:
             echo "RATE_LIMIT_DISABLED=true"
             echo "BCRYPT_COST=4"
             echo "BOOTSTRAP_ADMIN_EMAIL=scan-admin@example.com"
-            echo "BOOTSTRAP_ADMIN_PASSWORD=$(openssl rand -hex 16)"
+            echo "BOOTSTRAP_ADMIN_PASSWORD=Aa1!$(openssl rand -hex 16)"
           } > .env
           mkdir -p strapi && touch strapi/.env
           echo "ADMIN_SCAN_PASSWORD=$(grep '^BOOTSTRAP_ADMIN_PASSWORD=' .env | cut -d= -f2)" >> "$GITHUB_ENV"
